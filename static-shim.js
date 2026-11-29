@@ -278,6 +278,7 @@
       ${FB ? `<p class="note" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>Đang đăng nhập <b>${esc(fuser && fuser.email || "")}</b>${ROLE === "owner" ? " (chủ sổ)" : " (nhân viên)"}.</span><button class="ghost sm" id="sj-logout" style="margin-left:auto">Đăng xuất</button></p>${ROLE === "owner" ? `
       <div class="mrow" style="justify-content:flex-start;align-items:flex-end;flex-wrap:wrap"><label class="fld" style="flex:1;min-width:160px;margin:0"><span>Tên hiển thị của bạn (cả nhóm thấy)</span><input id="sj-myn" autocomplete="off" value="${esc(window.SOJOB_USER || "")}" placeholder="VD: Đức"></label><button class="primary" id="sj-mysave">Lưu tên</button></div>` : ""}`
         : `<p>Bản dùng thử trên GitHub Pages. Dữ liệu chỉ nằm <b>trong trình duyệt này</b>: máy khác, trình duyệt khác sẽ thấy sổ trống. Nhớ sao lưu thường xuyên.</p>`}
+      ${(() => { const t = (window.sojobTheme && (localStorage.getItem("sojob.theme") || "auto")) || "auto"; return `<div class="mrow" style="justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:10px"><b style="font-size:14px">Giao diện</b><div class="chips2" role="group" aria-label="Giao diện">${[["auto", "Tự động"], ["light", "Sáng"], ["dark", "Tối"]].map(([v, l]) => `<button type="button" class="${t === v ? "on" : ""}" data-theme-set="${v}" aria-pressed="${t === v}">${l}</button>`).join("")}</div><span class="note" style="margin:0">Tự động: theo cài đặt sáng / tối của máy.</span></div>`; })()}
       ${showKey ? `<label class="fld"><span>API key Claude (lấy ở console.anthropic.com → API keys)</span>
         <input id="sj-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" value="${esc(k)}"></label>
       <p class="note">Key chỉ lưu trong trình duyệt này và chỉ gửi tới api.anthropic.com. Đừng nhập key trên máy dùng chung. Không có key vẫn tạo job trống và nhập tay được.</p>
@@ -304,6 +305,7 @@
     const msg = (t, err) => { const n = $("#sj-msg", d); n.textContent = t; n.className = "note" + (err ? " err" : ""); };
     const close = () => { d.remove(); settingsOpen = false; };
     $("#sj-close", d).onclick = close;
+    d.querySelectorAll("[data-theme-set]").forEach(b => b.onclick = () => { const v = window.sojobTheme ? window.sojobTheme(b.dataset.themeSet) : "auto"; d.querySelectorAll("[data-theme-set]").forEach(x => { const on = x.dataset.themeSet === v; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); });
     { const lo = $("#sj-logout", d); if (lo) lo.onclick = () => { if (confirm("Đăng xuất " + (fuser && fuser.email || "") + "?")) fauth.signOut(); }; } // điện thoại: nút Đăng xuất ở đầu trang đã ẩn, đăng xuất ở đây
     const sv = $("#sj-save", d); if (sv) sv.onclick = () => {
       const v = $("#sj-key", d).value.trim();

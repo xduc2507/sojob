@@ -2,13 +2,18 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="manifest" href="manifest.webmanifest">
 <script src="firebase-config.js?v=483007a3c3"></script>
-<script src="static-shim.js?v=536886f123"></script>
+<script src="static-shim.js?v=173d49bcc7"></script>
 <script>/* giao diện kiểu iOS: mặc định cho mọi người; ?ios=0 tắt, ?ios=1 bật lại (nhớ trên máy) */
 (function(){var on=true;try{var q=location.search.match(/[?&]ios=([01])/);if(q)localStorage.setItem("sojob.ios2",q[1]);on=localStorage.getItem("sojob.ios2")!=="0"}catch(e){}if(on)document.documentElement.classList.add("ios")})();</script>
 <script>/* giao diện app máy tính: bật khi mở bằng app đã cài (cửa sổ riêng); ?desk=1 bật, ?desk=0 tắt (nhớ trên máy) */
 (function(){try{var q=location.search.match(/[?&]desk=([01])/);if(q)localStorage.setItem("sojob.desk",q[1]);var v=localStorage.getItem("sojob.desk");
 if(!document.documentElement.classList.contains("ios")&&(v==="1"||(v!=="0"&&matchMedia("(display-mode: standalone)").matches)))document.documentElement.classList.add("desk")}catch(e){}})();</script>
 <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<script>/* giao diện Tự động / Sáng / Tối (Cài đặt → Giao diện), nhớ trên từng máy */
+window.sojobTheme=function(v){var h=document.documentElement;try{if(v===undefined)v=localStorage.getItem("sojob.theme")||"auto";else localStorage.setItem("sojob.theme",v)}catch(e){v=v||"auto"}
+if(v==="light"||v==="dark")h.setAttribute("data-theme",v);else h.removeAttribute("data-theme");
+var c=v==="dark"?"#000000":v==="light"?"#F2F2F7":null;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m,i){if(!m.dataset.m)m.dataset.m=m.getAttribute("media")||"";if(c){m.setAttribute("content",c);m.removeAttribute("media")}else{m.setAttribute("content",i?"#000000":"#F2F2F7");if(m.dataset.m)m.setAttribute("media",m.dataset.m)}});return v};
+window.sojobTheme();</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <!-- màn hình khởi động app trên iPhone / iPad (sáng / tối): hết chớp trắng lúc mở -->
 <link rel="apple-touch-startup-image" href="splash/1320x2868-l.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
@@ -934,6 +939,8 @@ html.ios #chatPops{top:calc(10px + env(safe-area-inset-top,0px));right:12px;widt
 html.ios #chatPops .cpop{border:0!important;border-radius:22px!important;padding:11px 14px 12px!important;background:rgba(246,246,248,.78)!important;-webkit-backdrop-filter:saturate(180%) blur(26px);backdrop-filter:saturate(180%) blur(26px);
   box-shadow:0 12px 40px rgba(0,0,0,.18),0 1px 3px rgba(0,0,0,.08)!important;animation:ibanner .65s cubic-bezier(.34,1.3,.64,1) both;transition:transform .35s cubic-bezier(.32,.72,0,1),opacity .3s;touch-action:pan-x;user-select:none}
 @media (prefers-color-scheme: dark){html.ios:not([data-theme="light"]) #chatPops .cpop{background:rgba(44,44,46,.82)!important}}
+/* chọn giao diện Tối trong Cài đặt */
+html.ios[data-theme="dark"] #chatPops .cpop{background:rgba(44,44,46,.82)!important}
 html.ios[data-theme="dark"] #chatPops .cpop{background:rgba(44,44,46,.82)!important}
 html.ios #chatPops .cpop+.cpop{transform:scale(.97);opacity:.92}
 html.ios #chatPops .cpop.out{animation:ibanner-out .34s cubic-bezier(.4,0,.8,.4) both}
@@ -982,6 +989,8 @@ table.q tr.fvhead td{background:var(--accent-soft)!important;color:var(--accent)
 .qs-net{margin-top:6px;background:#FFF8E6;border-radius:8px;padding:4px 10px}
 .qs-net .qs-r>span{color:#8A5A00}.qs-gain>b{color:var(--ok)}.qs-gain.neg>b{color:var(--bad)}
 @media (prefers-color-scheme: dark){html:not([data-theme="light"]) .qs-net{background:#3a2e12}}
+/* chọn giao diện Tối trong Cài đặt */
+html[data-theme="dark"] .qs-net{background:#3a2e12}
 @media (max-width:600px){.qsum{width:100%}table.q{table-layout:auto}table.q colgroup{display:none}
   table.q tr.fvhead{display:block;padding:6px 10px;border:0;border-radius:6px}}
 /* tên + địa chỉ theo MST */
@@ -1268,6 +1277,8 @@ table.q td input::placeholder{color:#b3b8c0;font-weight:400}
 .tk-tl li.ok::before{background:#34C759;border-color:#34C759}
 .tk-tl li small{color:var(--muted);font-variant-numeric:tabular-nums;min-width:84px}
 .tk-tl .ln{font-size:12px;padding:1px 7px;border-radius:999px;font-weight:600}.tk-tl .ln-g{background:#E3F6E8;color:#1E8E3E}.tk-tl .ln-y{background:#FFF4D6;color:#9A6B00}.tk-tl .ln-r{background:#FDE7E7;color:#C0392B}
+html[data-theme="dark"] .tk-tl .ln-g{background:#173321;color:#6BCB77}html[data-theme="dark"] .tk-tl .ln-y{background:#352915;color:#E0AE4B}html[data-theme="dark"] .tk-tl .ln-r{background:#3A1C1A;color:#F2766B}
+@media (prefers-color-scheme: dark){html:not([data-theme="light"]) .tk-tl .ln-g{background:#173321;color:#6BCB77}html:not([data-theme="light"]) .tk-tl .ln-y{background:#352915;color:#E0AE4B}html:not([data-theme="light"]) .tk-tl .ln-r{background:#3A1C1A;color:#F2766B}}
 .tk-tl.brief{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:0}.tk-tl.brief small{color:var(--muted)}
 /* Quy trình: độ rộng cột chỉnh được */
 .kb-pg{display:none}
@@ -1506,6 +1517,11 @@ html.ios{--ios-fill:rgba(118,118,128,.12);--ios-fill2:rgba(118,118,128,.20);--io
   --bg:#000;--surface:#1C1C1E;--surface-2:#2C2C2E;--ink:#F2F2F7;--muted:#98989F;--line:rgba(84,84,88,.55);--line-2:rgba(84,84,88,.7);
   --accent:#0A84FF;--accent-soft:rgba(10,132,255,.2);--primary:#0A84FF;--info:#0A84FF;--info-soft:rgba(10,132,255,.2);--nav:#0A84FF;--row-sel:#0A84FF;
   --ok:#30D158;--ok-soft:rgba(48,209,88,.18);--bad:#FF453A;--bad-soft:rgba(255,69,58,.18);--warn:#FF9F0A;--warn-soft:rgba(255,159,10,.18);--teal:#30D158;--step-on:#0A84FF;--step-off:#48484A}}
+/* chọn giao diện Tối trong Cài đặt */
+html.ios[data-theme="dark"]{--ios-fill:rgba(118,118,128,.24);--ios-fill2:rgba(118,118,128,.34);--ios-glass:rgba(28,28,30,.72);--ios-glass-bd:rgba(255,255,255,.08);--ios-sel:#636366;--ios-pop:rgba(44,44,46,.88);
+  --bg:#000;--surface:#1C1C1E;--surface-2:#2C2C2E;--ink:#F2F2F7;--muted:#98989F;--line:rgba(84,84,88,.55);--line-2:rgba(84,84,88,.7);
+  --accent:#0A84FF;--accent-soft:rgba(10,132,255,.2);--primary:#0A84FF;--info:#0A84FF;--info-soft:rgba(10,132,255,.2);--nav:#0A84FF;--row-sel:#0A84FF;
+  --ok:#30D158;--ok-soft:rgba(48,209,88,.18);--bad:#FF453A;--bad-soft:rgba(255,69,58,.18);--warn:#FF9F0A;--warn-soft:rgba(255,159,10,.18);--teal:#30D158;--step-on:#0A84FF;--step-off:#48484A}
 html.ios[data-theme="dark"]{--ios-fill:rgba(118,118,128,.24);--ios-fill2:rgba(118,118,128,.34);--ios-glass:rgba(28,28,30,.72);--ios-glass-bd:rgba(255,255,255,.08);--ios-sel:#636366;--ios-pop:rgba(44,44,46,.88);
   --bg:#000;--surface:#1C1C1E;--surface-2:#2C2C2E;--ink:#F2F2F7;--muted:#98989F;--line:rgba(84,84,88,.55);--accent:#0A84FF;--accent-soft:rgba(10,132,255,.2);--primary:#0A84FF;--nav:#0A84FF;
   --ok:#30D158;--bad:#FF453A;--warn:#FF9F0A;--teal:#30D158;--step-on:#0A84FF;--step-off:#48484A}
@@ -1703,6 +1719,10 @@ html.ios .kb .kc.on{outline:2px solid #007AFF!important;outline-offset:1px}
 @media (prefers-color-scheme: dark){html.ios:not([data-theme="light"]) .kb .kc:not(.over){background:linear-gradient(180deg,#2C2C2E 0%,#232325 100%)!important;border-color:rgba(255,255,255,.06)!important;
   box-shadow:inset 3px 0 0 var(--c),inset 0 1px 0 rgba(255,255,255,.06),0 2px 8px rgba(0,0,0,.4)!important}
   html.ios:not([data-theme="light"]) .kb .col.c11 .kc{background:linear-gradient(180deg,#3FD266,#2FB350)!important}}
+/* chọn giao diện Tối trong Cài đặt */
+html.ios[data-theme="dark"] .kb .kc:not(.over){background:linear-gradient(180deg,#2C2C2E 0%,#232325 100%)!important;border-color:rgba(255,255,255,.06)!important;
+  box-shadow:inset 3px 0 0 var(--c),inset 0 1px 0 rgba(255,255,255,.06),0 2px 8px rgba(0,0,0,.4)!important}
+  html.ios[data-theme="dark"] .kb .col.c11 .kc{background:linear-gradient(180deg,#3FD266,#2FB350)!important}
 /* icon nét mảnh (thay Font Awesome) */
 html.ios .fa-archive::before,html.ios .fa-arrow-right::before,html.ios .fa-ban::before,html.ios .fa-bar-chart::before,html.ios .fa-barcode::before,html.ios .fa-bell::before,html.ios .fa-bell-slash::before,html.ios .fa-building::before,html.ios .fa-calendar::before,html.ios .fa-check::before,html.ios .fa-columns::before,html.ios .fa-comments::before,html.ios .fa-copy::before,html.ios .fa-download::before,html.ios .fa-ellipsis-h::before,html.ios .fa-envelope::before,html.ios .fa-file-excel-o::before,html.ios .fa-file-text-o::before,html.ios .fa-filter::before,html.ios .fa-folder-open::before,html.ios .fa-inbox::before,html.ios .fa-list::before,html.ios .fa-lock::before,html.ios .fa-paper-plane-o::before,html.ios .fa-paperclip::before,html.ios .fa-plus::before,html.ios .fa-print::before,html.ios .fa-refresh::before,html.ios .fa-remove::before,html.ios .fa-search::before,html.ios .fa-send::before,html.ios .fa-sun-o::before,html.ios .fa-times::before,html.ios .fa-trash-o::before,html.ios .fa-upload::before{content:""!important;display:inline-block;width:1.2em;height:1.2em;vertical-align:-.22em;background-color:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
 html.ios .fa-archive{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' %3E%3Crect width='20' height='5' x='2' y='3' rx='1'/%3E%3Cpath d='M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8'/%3E%3Cpath d='M10 12h4'/%3E%3C/svg%3E")}
@@ -4641,7 +4661,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-11-29e";
+const APP_VER="2026-11-29f";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
