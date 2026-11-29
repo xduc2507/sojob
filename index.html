@@ -1257,6 +1257,18 @@ table.q td input::placeholder{color:#b3b8c0;font-weight:400}
 .ds-note{margin:0;font-size:12.5px}
 .kc.kc-done{opacity:.85}.kc.kc-done .t{font-weight:500}
 .kc .kd-l{display:block;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+/* tờ khai: gợi ý chuyển bước + dòng thời gian */
+.tk-sug{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 0;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,#34C759 13%,var(--surface));border:1px solid color-mix(in srgb,#34C759 30%,var(--line));font-size:14px}
+.tk-sug>span{flex:1;min-width:180px}.tk-sug>.svi{width:16px;height:16px;color:#1E8E3E;flex:none}
+.tk-tl{margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.tk-tl-h{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;margin-bottom:6px}.tk-tl .svi{width:15px;height:15px;color:var(--muted)}
+.tk-tl ol{list-style:none;margin:0 0 6px;padding:0 0 0 14px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.tk-tl li{position:relative;display:flex;gap:10px;align-items:baseline;font-size:14px;flex-wrap:wrap}
+.tk-tl li::before{content:"";position:absolute;left:-20px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--muted)}
+.tk-tl li.ok::before{background:#34C759;border-color:#34C759}
+.tk-tl li small{color:var(--muted);font-variant-numeric:tabular-nums;min-width:84px}
+.tk-tl .ln{font-size:12px;padding:1px 7px;border-radius:999px;font-weight:600}.tk-tl .ln-g{background:#E3F6E8;color:#1E8E3E}.tk-tl .ln-y{background:#FFF4D6;color:#9A6B00}.tk-tl .ln-r{background:#FDE7E7;color:#C0392B}
+.tk-tl.brief{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:0}.tk-tl.brief small{color:var(--muted)}
 /* Quy trình: độ rộng cột chỉnh được */
 .kb-pg{display:none}
 @media (max-width:780px){
@@ -2315,6 +2327,7 @@ function doneSumHtml(j){
     <div class="ds-top"><span class="mono jcode">${esc(j.code||"")}</span><span class="pill ds-ok">${svi("okc")}Hoàn thành${doneAt?" "+doneAt:""}</span></div>
     <h2 class="ds-title">${esc(j.title||"(chưa có tiêu đề)")}</h2></div>
     <dl class="ds-grid">${R.map(([k,v])=>`<div><dt>${k}</dt><dd>${k==="Thu tiền"?v:esc(v)}</dd></div>`).join("")}</dl>
+    ${tkTimeline(j,true)}
     ${j.od&&j.od.id?`<a class="ds-od" href="${esc(j.od.url||"#")}" target="_blank" rel="noopener">${svi("folder")}<span>${esc(j.od.path||j.od.name||"Thư mục OneDrive")}</span></a>`:""}
     <div class="ds-acts"><button class="ghost" data-dfull="${esc(j.id)}">Xem đầy đủ</button><button class="ghost" data-act="copyBrief">Copy tóm tắt</button></div>
     <p class="muted ds-note">Job đã xong nên chỉ hiện thông tin chính để tra lại. Bấm “Xem đầy đủ” để xem trao đổi, báo giá, lịch sử hoặc mở lại job.</p></div>`}
@@ -2801,7 +2814,7 @@ function renderDetail(force){
     <div class="l2"><span class="mono jcode">${esc(j.code)}${j.example?' <span class="ex">VÍ DỤ</span>':""}</span><span class="stnow${j.status===FAIL?" bad":""}" title="Bước hiện tại">${esc(SHORT[j.status]||j.status)}</span>${asgSel(j)}<button class="ghost sm" data-act="remind" title="Hẹn giờ nhắc lô này lên điện thoại">${svi("alarm")}Nhắc tôi</button><button class="ghost sm urg${j.priority==="Gấp"?" on":""}" data-act="urgent" title="Bật / tắt job gấp">${svi("zap")}Gấp</button>${spaceOn()&&isMine(j)?`<button class="ghost sm shr" data-act="share" title="Đưa job này sang Sổ chung: nhân viên thấy và làm cùng">→ Chuyển sang Sổ chung</button>`:""}</div>
     ${remList(j)}
     <div id="stpop" class="stpop" hidden role="dialog" aria-label="Chọn bước"><div class="stp-h">${nextStage(j)&&isOpen(j.status)?`<button class="primary go stp-next" data-st="${esc(nextStage(j))}">→ Sang bước tiếp: ${esc(nextStage(j))}</button>`:""}<span class="muted">hoặc chọn bước khác</span></div><div id="stagebar">${stagesHtml(j)}</div></div>
-    ${lateBox(j)}
+    ${lateBox(j)}${tkSugHtml(j)}
     ${j.status===FAIL?`<div class="alert bad">Thất bại: ${esc(j.failReason||"chưa ghi lý do")}${j.failNote?" · "+esc(j.failNote):""}</div>`:""}
     ${j.returnNote&&isOpen(j.status)?`<div class="alert bad">↩ Bị trả về: ${esc(j.returnNote)}</div>`:""}
     <input class="title" id="f-title" data-f="title" value="${esc(j.title)}" placeholder="Tiêu đề job" aria-label="Tiêu đề job">
@@ -3477,7 +3490,7 @@ function lotSec(j){
       ${j.type==="Khai HQ xuất"?LF("bl","Số booking",j.bl,"VD: BKG2411087"):LF("bl","Số B/L",j.bl,"VD: HPH123456789")}${LF("cont",truck?"Số xe / tải trọng":"Số cont",j.cont,truck?"VD: 1 xe 8 tấn":"VD: 2x40HC TGHU1234567")}</div>
     ${mstInfo(j)}
     <div class="g2">${LF("cargo","Hàng hoá / số lượng",j.cargo,"VD: Máy móc, 25 kiện","full")}</div>
-    ${tkCheckRow(j)}
+    ${tkCheckRow(j)}${tkTimeline(j)}
     ${j.coNeed==="Có"?`<div class="sub">Xin C/O</div><div class="row1"><b>Form</b>${chips2("coForm",CO_FORMS,j.coForm||"")}</div>
     <div class="g2">${LF("coNo","Số C/O",j.coNo,"Số trên C/O")}${LF("coDate","Ngày cấp C/O",j.coDate,"","","date")}</div>
     <div class="row1"><b>Tình trạng</b>${chips2("coStatus",["Đang làm hồ sơ","Đã nộp","Đã cấp"],j.coStatus||"")}</div>`:""}`;
@@ -3937,7 +3950,7 @@ const RE_TQ=/thông quan|giải phóng|mang hàng về/i;
 function todayData(){
   const all=S.todayAll??boss(),T=TODAY();
   const pool=S.jobs.filter(j=>isOpen(j.status)&&(all||!team()||whoOf(j)===me()));
-  const tqDone=j=>HQWAIT.includes(j.status)&&j.tkCheck&&j.tkCheck.ok&&RE_TQ.test(j.tkCheck.status||"");
+  const tqDone=j=>(HQWAIT.includes(j.status)||j.status==="Đang khai báo")&&j.tkCheck&&j.tkCheck.ok&&RE_TQ.test(j.tkCheck.status||"");
   const G=[
     {k:"tq",ic:svi("okc"),t:"Đã thông quan, chờ chuyển bước",d:"Lấy mã vạch, điều xe hoặc làm bảng kê",js:pool.filter(tqDone),cls:"ok"},
     {k:"od",ic:svi("warn"),t:"Quá hạn",d:"Ghi lý do hoặc gia hạn",js:pool.filter(j=>isOverdue(j)),cls:"bad"},
@@ -4628,7 +4641,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-11-29d";
+const APP_VER="2026-11-29e";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
@@ -5266,6 +5279,34 @@ $("#btnOcr").addEventListener("click",async()=>{
 /* ---------- Kiểm tra trạng thái tờ khai (KVGS qua máy chủ Apps Script) ---------- */
 const TK_URL="https://script.google.com/macros/s/AKfycbwtQV7vcwRtQLjxpZde6wB59jGrjdrakSeUNznnYNtOKa6Wv5BaBJ2cBPcRl0DgIT_G/exec";const tkApi=()=>window.SOJOB_TKAPI||TK_URL;
 let MV_OPEN="",TK_BUSY="";
+/* ---------- tờ khai: dòng thời gian + gợi ý chuyển bước ---------- */
+function tkLogAdd(j,o,tk){const L=Array.isArray(j.tkLog)?j.tkLog.slice(-29):[],la=L[L.length-1]||{};
+  if(la.s!==(o.status||"")||la.l!==(o.lane||"")||la.q!==tk){L.push({at:Date.now(),s:o.status||"",l:o.lane||"",q:tk});j.tkLog=L}}
+const tkT=t=>new Date(t).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"});
+const tkDur=ms=>{const m=Math.round(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;return (d?d+" ngày ":"")+(h?h+" giờ ":"")+(!d&&mm?mm+" phút":"")||"dưới 1 phút"};
+function tkTimeline(j,brief){const L=Array.isArray(j.tkLog)?j.tkLog:[];if(!L.length)return "";
+  const ev=L.map((x,i)=>{const p=L[i-1]||{},t=[];
+    if(!i)t.push("Có trên hệ thống");
+    if(i&&x.q!==p.q)t.push("Sửa lần "+(+String(x.q).slice(-1)||0));
+    if(x.l&&x.l!==p.l)t.push(`<span class="ln ln-${x.l==="Xanh"?"g":x.l==="Vàng"?"y":"r"}">Luồng ${esc(x.l)}</span>`);
+    if(x.s&&x.s!==p.s)t.push(esc(x.s));
+    return t.length?{at:x.at,h:t.join(" · "),tq:RE_TQ.test(x.s||"")}:null}).filter(Boolean);
+  const tq=ev.find(e=>e.tq),dur=tq?tkDur(tq.at-L[0].at):"";
+  if(brief)return `<div class="tk-tl brief">${svi("hour")}<span>${ev.map(e=>`${e.h} <small>${tkT(e.at)}</small>`).join(" → ")}${dur?` <b>(${dur})</b>`:""}</span></div>`;
+  return `<div class="tk-tl"><div class="tk-tl-h">${svi("hour")}Dòng thời gian tờ khai${dur?` · <b>thông quan sau ${dur}</b>`:""}</div><ol>${ev.map(e=>`<li class="${e.tq?"ok":""}"><small>${tkT(e.at)}</small><span>${e.h}</span></li>`).join("")}</ol>
+    <small class="muted">Giờ là lúc Sổ tra thấy (máy chủ tra 30 phút/lần, 7h–19h), có thể trễ hơn thực tế vài chục phút.</small></div>`}
+/* tờ khai đã đi tới đâu mà job còn đứng bước trước: gợi ý bước cần chuyển */
+function tkNext(j){const c=j.tkCheck;if(!c||!c.ok||!isOpen(j.status))return null;const st=j.status;
+  if(st!=="Đang khai báo"&&!HQWAIT.includes(st))return null;
+  let t=null;
+  if(RE_TQ.test(c.status||"")){const k=stIdx("Kiểm hóa"),route=(ROUTES[svcOf(j)]||STAGES.map((_,i)=>i)).map(i=>STAGES[i]);t=route.find(s=>stIdx(s)>k)||null}
+  else if(c.lane==="Đỏ")t=stIdx(st)<stIdx("Trình tờ khai cho Hải quan")?"Trình tờ khai cho Hải quan":"Kiểm hóa";
+  else if(c.lane==="Vàng")t="Trình tờ khai cho Hải quan";
+  else if(st==="Đang khai báo")t="Đã truyền tờ khai";
+  return t&&stIdx(t)>stIdx(st)?t:null}
+function tkSugHtml(j){const t=tkNext(j);if(!t||!canEdit())return "";const c=j.tkCheck;
+  const why=RE_TQ.test(c.status||"")?`Tờ khai đã ${esc(String(c.status).toLowerCase())}${c.lane?" (luồng "+esc(c.lane)+")":""}`:c.lane?`Tờ khai đã phân luồng ${esc(c.lane.toLowerCase())}`:"Tờ khai đã có trên hệ thống hải quan";
+  return `<div class="tk-sug">${svi("okc")}<span>${why}.</span><button type="button" class="primary sm" data-st="${esc(t)}">→ ${esc(t)}</button></div>`}
 function tkCheckRow(j){const c=j.tkCheck,busy=TK_BUSY===j.id;
   const line=!c?"":c.ok?`<span class="tkst ok">${/thông quan/i.test(c.status)?svi("okc"):svi("pkg")}<b>${esc(c.status||"Đã có mã vạch")}</b>${c.lane?` · ${c.lane==="Xanh"?'<i class="ldot g"></i>':c.lane==="Vàng"?'<i class="ldot y"></i>':c.lane==="Đỏ"?'<i class="ldot r"></i>':""}Luồng ${esc(c.lane)}`:""}${c.kind?` · ${esc(c.kind)}`:""}</span>`
     :`<span class="tkst bad">${/chưa được cấp phép/i.test(c.msg||"")?svi("hour"):svi("xc")}${esc(c.msg||"Chưa có kết quả")}</span>`;
@@ -5300,7 +5341,8 @@ async function tkCheck(id){const j=S.all.find(x=>x.id===id);if(!j)return;
   try{const L=await tkLatest(q),o=L.o;
     if(L.tk!==String(j.tkNo||"")){const old=j.tkNo;j.tkNo=L.tk;q.tk=L.tk;logH(j,{kind:"note",note:`Số tờ khai cập nhật theo lần sửa mới nhất: ${old||"(trống)"} → ${L.tk}`});
       const el=document.getElementById("f-tkNo");if(el)el.value=L.tk;toast(`Tờ khai đã sửa ${L.tk.slice(-1)} lần: đã đổi số tờ khai thành ${L.tk}.`)}
-    j.tkCheck=Object.assign({at:Date.now(),q:q.tk},o.ok?{ok:true,mv:!!o.mv,status:o.status,lane:o.lane,kind:o.kind,tkNo:o.tkNo,url:o.url}:{ok:false,msg:o.msg});
+    j.tkCheck=Object.assign({at:Date.now(),q:q.tk},j.tkCheck&&j.tkCheck.laneBao?{laneBao:j.tkCheck.laneBao}:{},o.ok?{ok:true,mv:!!o.mv,status:o.status,lane:o.lane,kind:o.kind,tkNo:o.tkNo,url:o.url}:{ok:false,msg:o.msg});
+    if(o.ok)tkLogAdd(j,o,q.tk);
     if(o.ok&&["Xanh","Vàng","Đỏ"].includes(o.lane)&&!j.lane){j.lane=o.lane;autoRule(j,"lane:"+o.lane)}
     logH(j,{kind:"note",note:"Kiểm tra tờ khai: "+(o.ok?`${o.status||"có mã vạch"}${o.lane?", luồng "+o.lane:""}`:o.msg)});
     if(!o.ok)MV_OPEN="";queueSave(j);
