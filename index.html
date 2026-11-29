@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="manifest" href="manifest.webmanifest">
 <script src="firebase-config.js?v=483007a3c3"></script>
-<script src="static-shim.js?v=0d36d19b21"></script>
+<script src="static-shim.js?v=536886f123"></script>
 <script>/* giao diện kiểu iOS: mặc định cho mọi người; ?ios=0 tắt, ?ios=1 bật lại (nhớ trên máy) */
 (function(){var on=true;try{var q=location.search.match(/[?&]ios=([01])/);if(q)localStorage.setItem("sojob.ios2",q[1]);on=localStorage.getItem("sojob.ios2")!=="0"}catch(e){}if(on)document.documentElement.classList.add("ios")})();</script>
 <script>/* giao diện app máy tính: bật khi mở bằng app đã cài (cửa sổ riêng); ?desk=1 bật, ?desk=0 tắt (nhớ trên máy) */
@@ -10,6 +10,48 @@
 if(!document.documentElement.classList.contains("ios")&&(v==="1"||(v!=="0"&&matchMedia("(display-mode: standalone)").matches)))document.documentElement.classList.add("desk")}catch(e){}})();</script>
 <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<!-- màn hình khởi động app trên iPhone / iPad (sáng / tối): hết chớp trắng lúc mở -->
+<link rel="apple-touch-startup-image" href="splash/1320x2868-l.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/1320x2868-d.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/1206x2622-l.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/1206x2622-d.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/1290x2796-l.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/1290x2796-d.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/1179x2556-l.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/1179x2556-d.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/1284x2778-l.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/1284x2778-d.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/1170x2532-l.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/1170x2532-d.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/1125x2436-l.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/1125x2436-d.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/1080x2340-l.png" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/1080x2340-d.png" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/1242x2688-l.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/1242x2688-d.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/828x1792-l.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/828x1792-d.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/1242x2208-l.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/1242x2208-d.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/750x1334-l.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/750x1334-d.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/640x1136-l.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/640x1136-d.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/2048x2732-l.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/2048x2732-d.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/1668x2388-l.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/1668x2388-d.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/1640x2360-l.png" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/1640x2360-d.png" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/1668x2224-l.png" media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/1668x2224-d.png" media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/1620x2160-l.png" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/1620x2160-d.png" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/1536x2048-l.png" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/1536x2048-d.png" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="splash/1488x2266-l.png" media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="splash/1488x2266-d.png" media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com"><link rel="preconnect" href="https://identitytoolkit.googleapis.com"><link rel="preconnect" href="https://securetoken.googleapis.com">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1184,6 +1226,24 @@ table.q td input::placeholder{color:#b3b8c0;font-weight:400}
   button,.tabs,.kb-pg,.col-h,.kc,.chips2,.space,.od-row,.od-jr,label>span{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   a,button{-webkit-tap-highlight-color:transparent}
 }
+/* khung chờ lúc mở app (thay vòng quay): vài thẻ xám ánh sáng chạy qua */
+.skel{display:flex;flex-direction:column;gap:10px;padding:14px}
+.skel i{display:block;height:68px;border-radius:14px;background:linear-gradient(90deg,rgba(118,118,128,.10) 0,rgba(118,118,128,.20) 40%,rgba(118,118,128,.10) 80%);background-size:300% 100%;animation:skel 1.3s ease-in-out infinite}
+.skel i:first-child{height:44px;width:60%}.skel i:nth-child(3){height:92px}
+@keyframes skel{0%{background-position:100% 0}100%{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.skel i{animation:none}}
+.det-bar{display:none}
+@media (max-width:780px){
+  /* phiếu job: thanh nút dính đáy màn hình, kiểu thanh công cụ iOS */
+  .det-bar{display:flex;position:sticky;bottom:0;z-index:6;gap:6px;margin:12px -16px 0;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));
+    background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px);border-top:.5px solid var(--line)}
+  html .det-bar button{flex:1 1 0;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px!important;border:0!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important;color:#007AFF!important;font-size:11px;font-weight:600}
+  html .det-bar button .svi,html .det-bar button .fa{width:20px;height:20px;font-size:19px;margin:0!important;color:inherit}
+  html .det-bar button.go{flex:1.6 1 0;flex-direction:row;gap:6px;background:#34C759!important;color:#fff!important;font-size:15px}
+  html .det-bar button.go .svi{width:18px;height:18px}
+  /* thẻ job: nút "⋯" vùng bấm 44px */
+  html .kc .mn{min-width:44px;min-height:36px;margin:-8px -8px -8px 0}
+}
 /* Quy trình: độ rộng cột chỉnh được */
 .kb-pg{display:none}
 @media (max-width:780px){
@@ -1781,7 +1841,7 @@ html.ios .fa-upload{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
       </select>
     </div>
     <div id="prof" class="card" hidden></div>
-    <div id="content" class="card"><div class="empty"><span class="spin"></span>Đang tải job…</div></div>
+    <div id="content" class="card"><div class="skel" aria-label="Đang tải job…" role="status"><i></i><i></i><i></i><i></i><i></i></div></div>
   </main>
   <section id="detail" class="card" aria-label="Chi tiết job"></section>
 </div>
@@ -2214,6 +2274,20 @@ function timeTag(j){
   if(open&&k!==null)return `<span class="tm ok">Còn ${k} ngày</span>`;
   return d!==null?`<span class="tm" title="Số ngày nằm ở bước này">${d?d+" ngày ở bước này":"Mới chuyển"}</span>`:"";
 }
+/* điện thoại: thanh nút cố định ở đáy phiếu job (ngón cái bấm tới) — mượn đúng nút có sẵn trong phiếu */
+function detBar(el){if(!el||el.querySelector(".det-bar"))return;
+  const has=s=>!!el.querySelector(s),B=[];
+  if(has('[data-act="stpop"]'))B.push(`<button type="button" class="go" data-dbar="stpop">${svi("right")}<span>Chuyển bước</span></button>`);
+  if(has("#chatTxt"))B.push(`<button type="button" data-dbar="chat">${svi("chat")}<span>Nhắn</span></button>`);
+  if(has('[data-act="srcFile"]'))B.push(`<button type="button" data-dbar="srcFile">${svi("clip")}<span>Tệp</span></button>`);
+  if(has('[data-act="mailJob"]'))B.push(`<button type="button" data-dbar="mailJob">${svi("mail")}<span>Email</span></button>`);
+  if(B.length<2)return;
+  el.insertAdjacentHTML("beforeend",`<div class="det-bar" role="toolbar" aria-label="Thao tác nhanh">${B.join("")}</div>`)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-dbar]");if(!b)return;const el=b.closest("#detail")||document;const a=b.dataset.dbar,sc=document.querySelector("#detail");
+  if(a==="chat"){const t=el.querySelector("#chatTxt");if(t){t.scrollIntoView({block:"center",behavior:"smooth"});setTimeout(()=>t.focus({preventScroll:true}),350)}return}
+  const real=el.querySelector(`[data-act="${a}"]`);if(!real)return;
+  if(a==="stpop"){if(sc)sc.scrollTo({top:0,behavior:"smooth"});setTimeout(()=>real.click(),280);return}
+  real.click()});
 function kanbanCard(j){
   const done=(j.tasks||[]).filter(t=>t.done).length,all=(j.tasks||[]).length,who=groupKey(j),svc=svcOf(j);
   const desc=j.pol||j.pod?`${j.pol||"?"} → ${j.pod||"?"}`:""; // chỉ giữ tuyến: thẻ gọn, xem được nhiều job
@@ -2736,7 +2810,7 @@ function renderDetail(force){
     ${j.raw?`<textarea id="f-raw" data-f="raw" rows="3">${esc(j.raw)}</textarea>`:""}${sizeBar(j)}</div>
   <div class="sec"><div class="acts" style="justify-content:space-between"><span style="color:var(--muted);font-size:12px">Tạo ${new Date(j.createdAt||Date.now()).toLocaleString("vi-VN")}${j.createdByName?" · bởi "+esc(j.createdByName):""}</span>${boss()?`<button class="danger" data-act="del">${ic("del")}Xoá job</button>`:""}</div></div>
   </div>`;
-  renderTotals(j);dnavBuild(el);viewLock(el);odFill(el,j);
+  renderTotals(j);dnavBuild(el);viewLock(el);odFill(el,j);detBar(el);
 }
 /* Mục lục dính trong phiếu job: bấm để nhảy tới mục, mục đang xem được tô sáng */
 const DNAV=[[/^Trao đổi/,"Trao đổi"],[/^Thông tin lô hàng/,"Lô hàng"],[/^Báo giá/,"Báo giá"],[/^(Checklist|Việc cần làm|Các bước)/,"Việc cần làm"],[/^Lịch sử/,"Lịch sử"],[/^Nguồn gốc/,"Tài liệu"],[/^Thư mục OneDrive/,"OneDrive"]];
@@ -4516,7 +4590,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-11-28i";
+const APP_VER="2026-11-29a";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)

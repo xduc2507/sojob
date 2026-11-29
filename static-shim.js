@@ -484,7 +484,8 @@
     });
   }
   const cloudReady = !FB ? null : (async () => {
-    for (const f of ["app", "auth", "firestore"]) await addScript(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${f}-compat.js`);
+    // tải song song 3 thư viện (nhanh hơn tải lần lượt), async=false để vẫn chạy đúng thứ tự app → auth → firestore
+    await Promise.all(["app", "auth", "firestore"].map(f => new Promise((res, rej) => { const s = document.createElement("script"); s.src = `https://www.gstatic.com/firebasejs/${FBV}/firebase-${f}-compat.js`; s.async = false; s.onload = res; s.onerror = () => rej(new Error("Không tải được firebase-" + f + ". Kiểm tra mạng.")); document.head.appendChild(s); })));
     firebase.initializeApp(FB);
     fauth = firebase.auth();
     fdb = firebase.firestore();
