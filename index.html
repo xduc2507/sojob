@@ -1854,6 +1854,76 @@ html.ios .fa-upload{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
   html.desk .dk-sb b{color:var(--ink);font-weight:600}
   html.desk .dk-sb .bad{color:var(--bad);font-weight:600}
 }
+
+/* ===== giao diện tối kiểu iOS (2026-11-29g): nền đen, nhóm xám #1C1C1E, đường kẻ mảnh, ô số kiểu Lời nhắc ===== */
+@media (prefers-color-scheme: dark){
+html.ios:not([data-theme="light"]){--bg:#000;--surface:#1C1C1E;--surface-2:#2C2C2E;--ink:#FFFFFF;--muted:rgba(235,235,245,.6);--line:rgba(84,84,88,.6);--line-2:rgba(84,84,88,.75);
+  --ios-fill:rgba(118,118,128,.24);--ios-fill2:rgba(118,118,128,.32);--ios-sel:#636366;
+  --accent:#0A84FF;--primary:#0A84FF;--info:#0A84FF;--ok:#30D158;--bad:#FF453A;--warn:#FF9F0A;--violet:#BF5AF2;
+  --accent-soft:rgba(10,132,255,.22);--info-soft:rgba(10,132,255,.22);--ok-soft:rgba(48,209,88,.2);--bad-soft:rgba(255,69,58,.2);--warn-soft:rgba(255,159,10,.2);--violet-soft:rgba(191,90,242,.2)}
+/* nền đen liền, không lồng khung trong khung */
+html.ios:not([data-theme="light"]) #content.card{background:transparent!important;box-shadow:none!important;border:0!important}
+/* ô nhập, ô chọn, ô tìm: nền xám trong, không viền (như ô tìm kiếm của iOS) */
+html.ios:not([data-theme="light"]) #q,html.ios:not([data-theme="light"]) input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),html.ios:not([data-theme="light"]) select,html.ios:not([data-theme="light"]) textarea{background-color:rgba(118,118,128,.24)!important;border-color:transparent!important;color:#fff!important;box-shadow:none!important}
+html.ios:not([data-theme="light"]) input::placeholder,html.ios:not([data-theme="light"]) textarea::placeholder{color:rgba(235,235,245,.3)!important}
+html.ios:not([data-theme="light"]) .side-btn{background:#1C1C1E!important;border-color:transparent!important;box-shadow:none!important}
+/* Hôm nay: ô số kiểu ứng dụng Lời nhắc — nền xám, biểu tượng màu, số trắng */
+html.ios:not([data-theme="light"]) .tdw-i{background:#1C1C1E!important;background-image:none!important;border:0!important;box-shadow:none!important;color:#fff!important}
+html.ios:not([data-theme="light"]) .tdw-i b{color:#fff!important}html.ios:not([data-theme="light"]) .tdw-i .tdw-l{color:rgba(235,235,245,.6)!important}
+html.ios:not([data-theme="light"]) .tdw-i .tdw-ic,html.ios:not([data-theme="light"]) .tdw-i .tdw-ic .svi{color:var(--tc,#0A84FF)!important}
+html.ios:not([data-theme="light"]) .tdw-i.bad{--tc:#FF453A}html.ios:not([data-theme="light"]) .tdw-i.due{--tc:#FF9F0A}html.ios:not([data-theme="light"]) .tdw-i.ok{--tc:#30D158}html.ios:not([data-theme="light"]) .tdw-i.pay{--tc:#BF5AF2}html.ios:not([data-theme="light"]) .tdw-i.st{--tc:#FFD60A}
+html.ios:not([data-theme="light"]) .tdw-i.zero b{color:rgba(235,235,245,.3)!important}html.ios:not([data-theme="light"]) .tdw-i.zero{opacity:1!important;filter:none!important}html.ios:not([data-theme="light"]) .tdw-i.zero .tdw-ic{opacity:.55}
+html.ios:not([data-theme="light"]) .tdw-i[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--tc,#0A84FF)!important}
+/* nhóm việc: 1 khối xám, các dòng cách nhau bằng đường mảnh */
+html.ios:not([data-theme="light"]) .td-g{background:#1C1C1E!important;border-top:0!important;border-right:0!important;border-bottom:0!important;box-shadow:none!important;gap:0!important}
+html.ios:not([data-theme="light"]) .td-g .td-i{background:transparent!important;border-radius:0!important;box-shadow:none!important;border:0!important;border-bottom:.5px solid rgba(84,84,88,.6)!important}
+html.ios:not([data-theme="light"]) .td-g .td-i:last-child{border-bottom:0!important}
+/* Quy trình: cột xám phẳng, thẻ xám nhạt hơn, không bóng đổ */
+html.ios:not([data-theme="light"]) .kb .col{background:#1C1C1E!important;background-image:none!important;border:0!important;border-top:3px solid var(--c)!important;box-shadow:none!important}
+html.ios:not([data-theme="light"]) .kb .kc:not(.over){background:#2C2C2E!important;background-image:none!important;border-color:transparent!important;box-shadow:inset 3px 0 0 var(--c)!important}
+html.ios:not([data-theme="light"]) .kb-pg button{background:rgba(118,118,128,.24)!important}
+html.ios:not([data-theme="light"]) .kb .kc.over{background:color-mix(in srgb,#FF453A 20%,#2C2C2E)!important;background-image:none!important;border-color:rgba(255,69,58,.4)!important;box-shadow:inset 3px 0 0 #FF453A!important}html.ios:not([data-theme="light"]) .kb .kc.over .t,html.ios:not([data-theme="light"]) .kb .kc.over .who{color:#fff!important}html.ios:not([data-theme="light"]) .kb .kc.over .ds,html.ios:not([data-theme="light"]) .kb .kc.over .co,html.ios:not([data-theme="light"]) .kb .kc.over .cd{color:rgba(235,235,245,.7)!important}
+/* phiếu job, bảng tóm tắt, hộp thoại: nền xám iOS, đường kẻ mảnh */
+html.ios:not([data-theme="light"]) #detail{background:#000!important}
+html.ios:not([data-theme="light"]) .d-head,html.ios:not([data-theme="light"]) .dsum .ds-grid,html.ios:not([data-theme="light"]) .tk-tl,html.ios:not([data-theme="light"]) .od-blk,html.ios:not([data-theme="light"]) .od-list,html.ios:not([data-theme="light"]) .od-files,html.ios:not([data-theme="light"]) .rp-k>div{background:#1C1C1E!important;border-color:rgba(84,84,88,.6)!important;box-shadow:none!important}
+html.ios:not([data-theme="light"]) .ds-grid>div{border-bottom:.5px solid rgba(84,84,88,.6)!important}
+html.ios:not([data-theme="light"]) .modal .sheet{background:#1C1C1E!important;box-shadow:none!important}
+html.ios:not([data-theme="light"]) .det-bar{background:rgba(28,28,30,.82)!important;border-top-color:rgba(84,84,88,.6)!important}
+}
+
+html.ios[data-theme="dark"]{--bg:#000;--surface:#1C1C1E;--surface-2:#2C2C2E;--ink:#FFFFFF;--muted:rgba(235,235,245,.6);--line:rgba(84,84,88,.6);--line-2:rgba(84,84,88,.75);
+  --ios-fill:rgba(118,118,128,.24);--ios-fill2:rgba(118,118,128,.32);--ios-sel:#636366;
+  --accent:#0A84FF;--primary:#0A84FF;--info:#0A84FF;--ok:#30D158;--bad:#FF453A;--warn:#FF9F0A;--violet:#BF5AF2;
+  --accent-soft:rgba(10,132,255,.22);--info-soft:rgba(10,132,255,.22);--ok-soft:rgba(48,209,88,.2);--bad-soft:rgba(255,69,58,.2);--warn-soft:rgba(255,159,10,.2);--violet-soft:rgba(191,90,242,.2)}
+/* nền đen liền, không lồng khung trong khung */
+html.ios[data-theme="dark"] #content.card{background:transparent!important;box-shadow:none!important;border:0!important}
+/* ô nhập, ô chọn, ô tìm: nền xám trong, không viền (như ô tìm kiếm của iOS) */
+html.ios[data-theme="dark"] #q,html.ios[data-theme="dark"] input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),html.ios[data-theme="dark"] select,html.ios[data-theme="dark"] textarea{background-color:rgba(118,118,128,.24)!important;border-color:transparent!important;color:#fff!important;box-shadow:none!important}
+html.ios[data-theme="dark"] input::placeholder,html.ios[data-theme="dark"] textarea::placeholder{color:rgba(235,235,245,.3)!important}
+html.ios[data-theme="dark"] .side-btn{background:#1C1C1E!important;border-color:transparent!important;box-shadow:none!important}
+/* Hôm nay: ô số kiểu ứng dụng Lời nhắc — nền xám, biểu tượng màu, số trắng */
+html.ios[data-theme="dark"] .tdw-i{background:#1C1C1E!important;background-image:none!important;border:0!important;box-shadow:none!important;color:#fff!important}
+html.ios[data-theme="dark"] .tdw-i b{color:#fff!important}html.ios[data-theme="dark"] .tdw-i .tdw-l{color:rgba(235,235,245,.6)!important}
+html.ios[data-theme="dark"] .tdw-i .tdw-ic,html.ios[data-theme="dark"] .tdw-i .tdw-ic .svi{color:var(--tc,#0A84FF)!important}
+html.ios[data-theme="dark"] .tdw-i.bad{--tc:#FF453A}html.ios[data-theme="dark"] .tdw-i.due{--tc:#FF9F0A}html.ios[data-theme="dark"] .tdw-i.ok{--tc:#30D158}html.ios[data-theme="dark"] .tdw-i.pay{--tc:#BF5AF2}html.ios[data-theme="dark"] .tdw-i.st{--tc:#FFD60A}
+html.ios[data-theme="dark"] .tdw-i.zero b{color:rgba(235,235,245,.3)!important}html.ios[data-theme="dark"] .tdw-i.zero{opacity:1!important;filter:none!important}html.ios[data-theme="dark"] .tdw-i.zero .tdw-ic{opacity:.55}
+html.ios[data-theme="dark"] .tdw-i[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--tc,#0A84FF)!important}
+/* nhóm việc: 1 khối xám, các dòng cách nhau bằng đường mảnh */
+html.ios[data-theme="dark"] .td-g{background:#1C1C1E!important;border-top:0!important;border-right:0!important;border-bottom:0!important;box-shadow:none!important;gap:0!important}
+html.ios[data-theme="dark"] .td-g .td-i{background:transparent!important;border-radius:0!important;box-shadow:none!important;border:0!important;border-bottom:.5px solid rgba(84,84,88,.6)!important}
+html.ios[data-theme="dark"] .td-g .td-i:last-child{border-bottom:0!important}
+/* Quy trình: cột xám phẳng, thẻ xám nhạt hơn, không bóng đổ */
+html.ios[data-theme="dark"] .kb .col{background:#1C1C1E!important;background-image:none!important;border:0!important;border-top:3px solid var(--c)!important;box-shadow:none!important}
+html.ios[data-theme="dark"] .kb .kc:not(.over){background:#2C2C2E!important;background-image:none!important;border-color:transparent!important;box-shadow:inset 3px 0 0 var(--c)!important}
+html.ios[data-theme="dark"] .kb-pg button{background:rgba(118,118,128,.24)!important}
+html.ios[data-theme="dark"] .kb .kc.over{background:color-mix(in srgb,#FF453A 20%,#2C2C2E)!important;background-image:none!important;border-color:rgba(255,69,58,.4)!important;box-shadow:inset 3px 0 0 #FF453A!important}html.ios[data-theme="dark"] .kb .kc.over .t,html.ios[data-theme="dark"] .kb .kc.over .who{color:#fff!important}html.ios[data-theme="dark"] .kb .kc.over .ds,html.ios[data-theme="dark"] .kb .kc.over .co,html.ios[data-theme="dark"] .kb .kc.over .cd{color:rgba(235,235,245,.7)!important}
+/* phiếu job, bảng tóm tắt, hộp thoại: nền xám iOS, đường kẻ mảnh */
+html.ios[data-theme="dark"] #detail{background:#000!important}
+html.ios[data-theme="dark"] .d-head,html.ios[data-theme="dark"] .dsum .ds-grid,html.ios[data-theme="dark"] .tk-tl,html.ios[data-theme="dark"] .od-blk,html.ios[data-theme="dark"] .od-list,html.ios[data-theme="dark"] .od-files,html.ios[data-theme="dark"] .rp-k>div{background:#1C1C1E!important;border-color:rgba(84,84,88,.6)!important;box-shadow:none!important}
+html.ios[data-theme="dark"] .ds-grid>div{border-bottom:.5px solid rgba(84,84,88,.6)!important}
+html.ios[data-theme="dark"] .modal .sheet{background:#1C1C1E!important;box-shadow:none!important}
+html.ios[data-theme="dark"] .det-bar{background:rgba(28,28,30,.82)!important;border-top-color:rgba(84,84,88,.6)!important}
+
 </style>
 
 <header class="top">
@@ -4661,7 +4731,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-11-29f";
+const APP_VER="2026-11-29g";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
