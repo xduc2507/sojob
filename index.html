@@ -4034,10 +4034,12 @@ async function remAdd(j){
   logH(j,{kind:"note",note:"Đặt nhắc lúc "+new Date(at).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"})+(v.n?": "+v.n:"")});
   queueSave(j);renderAll(true);toast("Đã đặt nhắc lúc "+new Date(at).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"})+".")}
 function remDel(j,id){j.reminders=(j.reminders||[]).filter(r=>r.id!==id);queueSave(j);renderAll(true)}
-function remList(j){const L=(j.reminders||[]).filter(r=>!r.sent&&r.by===me());if(!L.length)return "";
+const remOn=j=>isOpen(j.status)&&j.status!=="Mới nhận"; // chỉ nhắc job đang làm
+function remList(j){const L=(j.reminders||[]).filter(r=>!r.sent&&r.by===me());if(!L.length||!remOn(j))return "";
   return `<div class="remlist">${L.sort((a,b)=>a.at-b.at).map(r=>`<span class="rem">${svi("alarm")}${esc(new Date(r.at).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"}))}${r.note?" · "+esc(r.note):""}<button type="button" class="x" data-act="remDel" data-rid="${esc(r.id)}" aria-label="Bỏ nhắc">✕</button></span>`).join("")}</div>`}
 function remTick(){if(!S.loaded)return;const now=Date.now();
   S.all.forEach(j=>(j.reminders||[]).forEach(r=>{if(r.sent||r.by!==me()||r.at>now)return;r.sent=true;r.sentBy="app";queueSave(j);
+    if(!remOn(j)){r.sentBy="bo-qua-job-xong";return} // job Mới nhận / Hoàn thành / Thất bại: không nhắc
     toast(`⏰ ${j.code}: ${r.note||"đến giờ nhắc"}`);try{const pj={id:j.id,code:j.code,title:j.title,chatByName:"⏰ Nhắc việc",chatLast:r.note||"Đến giờ nhắc"};chatPop(pj)}catch(e){}
     if(document.hidden&&window.Notification&&Notification.permission==="granted")try{const n=new Notification(`⏰ ${j.code} · nhắc việc`,{body:r.note||j.title||"",tag:"rem-"+r.id,icon:"icon-192.png"});n.onclick=()=>{window.focus();openJobAny(j.id);n.close()}}catch(e){}}))}
 setInterval(remTick,30000);
@@ -4590,7 +4592,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-11-29a";
+const APP_VER="2026-11-29c";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
