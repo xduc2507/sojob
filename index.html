@@ -1244,6 +1244,19 @@ table.q td input::placeholder{color:#b3b8c0;font-weight:400}
   /* thẻ job: nút "⋯" vùng bấm 44px */
   html .kc .mn{min-width:44px;min-height:36px;margin:-8px -8px -8px 0}
 }
+/* job đã Hoàn thành: phiếu tóm tắt + thẻ gọn */
+.dsum{display:flex;flex-direction:column;gap:14px}
+.ds-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ds-ok{display:inline-flex;align-items:center;gap:4px;background:color-mix(in srgb,#34C759 15%,var(--surface));color:#1E8E3E;font-weight:600}.ds-ok .svi{width:14px;height:14px}
+.ds-title{margin:6px 0 0;font-size:19px;line-height:1.3}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.ds-grid>div{padding:9px 12px;border-bottom:1px solid var(--line);min-width:0}
+.ds-grid dt{font-size:12px;color:var(--muted);margin:0 0 2px}.ds-grid dd{margin:0;font-size:15px;word-break:break-word}
+.ds-od{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--surface-2);color:#007AFF;text-decoration:none;font-weight:600;min-width:0}.ds-od span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ds-od .svi{color:#F5A623;flex:none}
+.ds-acts{display:flex;gap:8px;flex-wrap:wrap}
+.ds-note{margin:0;font-size:12.5px}
+.kc.kc-done{opacity:.85}.kc.kc-done .t{font-weight:500}
+.kc .kd-l{display:block;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
 /* Quy trình: độ rộng cột chỉnh được */
 .kb-pg{display:none}
 @media (max-width:780px){
@@ -2288,7 +2301,29 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-dbar]");if
   const real=el.querySelector(`[data-act="${a}"]`);if(!real)return;
   if(a==="stpop"){if(sc)sc.scrollTo({top:0,behavior:"smooth"});setTimeout(()=>real.click(),280);return}
   real.click()});
+/* job đã Hoàn thành: chỉ giữ thông tin để tìm lại sau này; bấm "Xem đầy đủ" để mở phiếu như cũ */
+S.detFull=new Set();
+function doneSumHtml(j){
+  const back=S.view==="team"?"Chat chung":S.view==="today"?"Hôm nay":S.view==="archive"?"Lưu trữ":"Quy trình";
+  const doneAt=j.stageAt?new Date(j.stageAt).toLocaleDateString("vi-VN",{day:"2-digit",month:"2-digit",year:"numeric"}):"";
+  const money=num(j.debitAmount)?`${fmt(j.debitAmount,j.debitCurrency)} ${esc(j.debitCurrency||"VND")}`:"";
+  const R=[["Khách hàng",j.company],["FWD / đại lý",j.fwd],["Dịch vụ",[svcTag(j),j.type].filter(Boolean).join(" · ")],["Số B/L",j.bl],["Số tờ khai",[j.tkNo,j.tkDate?"ngày "+(String(j.tkDate).includes("-")?dmy(j.tkDate):j.tkDate):""].filter(Boolean).join(" · ")],
+    ["Cont / xe",j.cont],["Hàng hoá",j.cargo],["MST",j.mst],["Debit",money?money+(j.debitDate?" · gửi "+dmy(j.debitDate):""):""],
+    ["Thu tiền",j.paidDate?"Đã thu "+dmy(j.paidDate):money?`<b class="bad">Chưa thu</b>`:""]].filter(r=>r[1]);
+  return `<div class="d dsum"><div class="d-head">
+    <div class="l1"><button class="back" data-act="close">← ${back}</button></div>
+    <div class="ds-top"><span class="mono jcode">${esc(j.code||"")}</span><span class="pill ds-ok">${svi("okc")}Hoàn thành${doneAt?" "+doneAt:""}</span></div>
+    <h2 class="ds-title">${esc(j.title||"(chưa có tiêu đề)")}</h2></div>
+    <dl class="ds-grid">${R.map(([k,v])=>`<div><dt>${k}</dt><dd>${k==="Thu tiền"?v:esc(v)}</dd></div>`).join("")}</dl>
+    ${j.od&&j.od.id?`<a class="ds-od" href="${esc(j.od.url||"#")}" target="_blank" rel="noopener">${svi("folder")}<span>${esc(j.od.path||j.od.name||"Thư mục OneDrive")}</span></a>`:""}
+    <div class="ds-acts"><button class="ghost" data-dfull="${esc(j.id)}">Xem đầy đủ</button><button class="ghost" data-act="copyBrief">Copy tóm tắt</button></div>
+    <p class="muted ds-note">Job đã xong nên chỉ hiện thông tin chính để tra lại. Bấm “Xem đầy đủ” để xem trao đổi, báo giá, lịch sử hoặc mở lại job.</p></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-dfull]");if(!b)return;S.detFull.add(b.dataset.dfull);renderDetail(true)});
 function kanbanCard(j){
+  if(j.status===DONE)return `<div class="kc kc-done${S.sel===j.id?" on":""}${S.bulkOn&&S.bulk.has(j.id)?" bsel":""}" draggable="true" data-drag="${j.id}" data-open="${j.id}">
+    <button class="mn" data-kmenu="${j.id}" aria-label="Thao tác với job ${esc(j.code)}">⋯</button>
+    <span class="t" title="${esc(j.title||"")}">${esc(j.title||"(chưa có tiêu đề)")}</span>
+    <span class="kd-l">${[esc(j.code||""),j.company?esc(j.company):"",j.bl?"B/L "+esc(j.bl):"",j.tkNo?"TK "+esc(j.tkNo):""].filter(Boolean).join(" · ")}</span></div>`;
   const done=(j.tasks||[]).filter(t=>t.done).length,all=(j.tasks||[]).length,who=groupKey(j),svc=svcOf(j);
   const desc=j.pol||j.pod?`${j.pol||"?"} → ${j.pod||"?"}`:""; // chỉ giữ tuyến: thẻ gọn, xem được nhiều job
   const tags=[odState(j)==="none"?'<span class="odm">Thiếu lý do</span>':"",`<span class="sv sv-${svc==="HQ"?"hq":svc==="VC"?"vc":"both"}">${svcTag(j)}</span>`,j.priority==="Gấp"?'<span class="u">GẤP</span>':"",
@@ -2755,6 +2790,7 @@ function renderDetail(force){
   el.dataset.id=j?j.id:"";
   document.body.classList.toggle("has-detail",!!j);detNav(!!j);
   if(!j){el.style.visibility="";if(document.body.classList.contains("ios-snap")||detKids().some(k=>k.style.transform))detKidsClear();el.innerHTML=`<div class="empty-detail">Chọn một job để xem thông tin, trao đổi và báo giá.</div>`;return}
+  if(j.status===DONE&&!S.detFull.has(j.id)){el.innerHTML=doneSumHtml(j);return}
   const tasks=j.tasks||[],done=tasks.filter(t=>t.done).length,si=stIdx(j.status);
   const knownNames=[...new Set(S.jobs.flatMap(x=>[x.fwd,x.company]).filter(Boolean))];
   const itemNames=[...new Set(S.jobs.flatMap(x=>(x.quote||[]).map(q=>q.name)).filter(Boolean))];
@@ -4592,7 +4628,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-11-29c";
+const APP_VER="2026-11-29d";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
