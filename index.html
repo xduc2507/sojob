@@ -4313,7 +4313,7 @@ function mailBadge(){const b=$("#mailBadge");if(!b)return;const n=(S.mail.unread
 async function mailLoad(quiet){
   if(S.mail.busy)return;S.mail.busy=true;if(!quiet){S.mail.err="";mailPaint()}
   try{const o=await mailCall("list",{folder:S.mail.folder,q:S.mail.q,limit:50});
-    if(!o.ok){S.mail.err=o.msg||"Chưa tải được thư";}else{S.mail.list=o.list||[];S.mail.err="";if(S.mail.folder==="inbox"&&!S.mail.q)S.mail.unread=S.mail.list.filter(m=>!m.read).length;mailBadge()}}
+    if(!o.ok){S.mail.err=o.msg||"Chưa tải được thư";}else{S.mail.list=o.list||[];if(o.tr)S.mail.trashId=String(o.tr);S.mail.err="";if(S.mail.folder==="inbox"&&!S.mail.q)S.mail.unread=S.mail.list.filter(m=>!m.read).length;mailBadge()}}
   catch(e){S.mail.err="Không kết nối được máy chủ thư."}
   S.mail.busy=false;mailPaint();
 }
@@ -4346,12 +4346,24 @@ function mailPaint(){
     else if(!R.querySelector(`[data-rid="${CSS.escape(m.id)}"]`)){const j=mailJobOf(m.s,m.id);
       R.innerHTML=`<div class="mb-rh" data-rid="${esc(m.id)}"><button class="ghost sm mb-back" data-mail="back">← Thư</button><h3>${esc(m.s||"(không tiêu đề)")}</h3>
         <div class="mb-meta"><b>${esc(m.fromN||m.from)}</b> <span class="muted">&lt;${esc(m.from)}&gt; · ${m.t?new Date(m.t).toLocaleString("vi-VN"):""}</span><br><span class="muted">Tới: ${esc(m.to)}${m.cc&&m.cc!=="Not Provided"?" · Cc: "+esc(m.cc):""}</span></div>
-        <div class="mb-acts"><button class="ghost sm" data-mail="reply">↩ Trả lời</button><button class="ghost sm" data-mail="replyall">↩↩ Trả lời tất cả</button><button class="ghost sm" data-mail="forward">↪ Chuyển tiếp</button></div>
+        <div class="mb-acts"><button class="ghost sm" data-mail="reply">↩ Trả lời</button><button class="ghost sm" data-mail="replyall">↩↩ Trả lời tất cả</button><button class="ghost sm" data-mail="forward">↪ Chuyển tiếp</button>${!canEdit()?"":mailInTrash(m)?`<button class="ghost sm" data-mail="restore">${svi("back")}Khôi phục</button>`:`<button class="ghost sm danger" data-mail="trash">${svi("trash")}Xoá</button>`}</div>
         ${j?`<button type="button" class="mb-job" data-mjob="${esc(j.id)}"><i class="fa fa-folder-open" aria-hidden="true"></i><span>Thư này thuộc job <b>${esc(j.code)}</b>${j.company||j.title?` · ${esc(String(j.company||j.title).slice(0,60))}`:""}${j.status?` <em>${esc(j.status)}</em>`:""}</span><b class="mb-jgo">Mở job →</b></button>`:""}
         ${m.att&&m.att.length?`<div class="mb-att">${m.att.map(a=>`<button class="ghost sm" data-matt="${esc(a.id)}" data-mname="${esc(a.n)}">${svi("clip")}${esc(a.n)} <span class="muted">${a.sz?Math.max(1,Math.round(a.sz/1024))+" KB":""}</span></button>`).join("")}</div>`:""}</div>
         <iframe class="mb-body" sandbox="allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" title="Nội dung thư"></iframe>`;
       R.querySelector("iframe").srcdoc=`<!doctype html><meta charset="utf-8"><base target="_blank"><style>body{font:14px/1.5 system-ui,Segoe UI,Arial,sans-serif;color:#222;margin:12px;word-wrap:break-word}img{max-width:100%;height:auto}blockquote{border-left:3px solid #ccc;margin:6px 0;padding-left:10px;color:#555}</style>`+(m.html||"<p>(Thư trống)</p>");
     }}
+}
+const mailInTrash=m=>S.mail.trashId?String(m.f)===S.mail.trashId:S.mail.folder==="trash"&&!S.mail.q;
+/* Xoá = chuyển vào Thùng rác của hộp thư chung (lấy lại được); Khôi phục = đưa về Hộp thư đến */
+async function mailMove(op,btn){
+  const m=S.mail.msg;if(!m||m.err||!m.id)return;if(!canEdit()){viewWarn();return}
+  if(op==="trash"){const v=await ask({title:"Xoá thư này?",text:`“${m.s||"(không tiêu đề)"}” sẽ chuyển vào Thùng rác. Hộp thư dùng chung nên cả nhóm sẽ không còn thấy thư ở đây. Mở Thùng rác để khôi phục khi cần.`,ok:"Xoá",danger:true});if(!v)return}
+  if(btn)btn.disabled=true;
+  try{const o=await mailCall(op,{id:m.id,f:m.f});
+    if(!o.ok){if(btn)btn.disabled=false;return toast((op==="trash"?"Chưa xoá được: ":"Chưa khôi phục được: ")+(o.msg||"lỗi"))}
+    S.mail.list=(S.mail.list||[]).filter(x=>x.id!==m.id);if(S.mail.sel===m.id){S.mail.sel=null;S.mail.msg=null}
+    mailPaint();toast(op==="trash"?"Đã chuyển thư vào Thùng rác.":"Đã đưa thư về Hộp thư đến.");mailLoad(true)}
+  catch(e){if(btn)btn.disabled=false;toast("Không kết nối được máy chủ thư.")}
 }
 async function mailOpen(id,f){
   S.mail.sel=id;S.mail.compose=null;S.mail.msg=null;mailPaint();
@@ -4419,6 +4431,7 @@ document.addEventListener("click",e=>{
   if(k==="clearq"){S.mail.q="";S.mail.job=null;const q=$("#mbQ");if(q)q.value="";S.mail.list=null;mailLoad();return}
   if(k==="new"){mailCompose();return}
   if(k==="reply"||k==="replyall"||k==="forward"){mailCompose(k);return}
+  if(k==="trash"||k==="restore"){mailMove(k,b);return}
   if(k==="back"){S.mail.sel=null;S.mail.msg=null;mailPaint();return}
   if(k==="cancel"){if(S.mail.compose&&(($("#mcBody")||{}).value||"").trim()&&!confirm("Bỏ thư đang soạn?"))return;S.mail.compose=null;mailPaint();return}
   if(k==="send"){mailSend();return}
@@ -4731,7 +4744,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-11-29g";
+const APP_VER="2026-12-01a";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
