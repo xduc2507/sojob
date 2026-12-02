@@ -4790,7 +4790,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-02d";
+const APP_VER="2026-12-02e";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
@@ -5444,7 +5444,7 @@ function tkTimeline(j,brief){const L=Array.isArray(j.tkLog)?j.tkLog:[];if(!L.len
   const tq=ev.find(e=>e.tq),dur=tq&&!RE_TQ.test(L[0].s||"")?tkDur(tq.at-L[0].at):""; // lần đầu tra đã thông quan: không biết mất bao lâu
   if(brief)return `<div class="tk-tl brief">${svi("hour")}<span>${ev.map(e=>`${e.h} <small>${tkT(e.at)}</small>`).join(" → ")}${dur?` <b>(${dur})</b>`:""}</span></div>`;
   return `<div class="tk-tl"><div class="tk-tl-h">${svi("hour")}<span>Dòng thời gian tờ khai${dur?` · <b>thông quan sau ${dur}</b>`:""}</span></div><ol>${ev.map(e=>`<li class="${e.tq?"ok":""}"><small>${tkT(e.at)}</small><span>${e.h}</span></li>`).join("")}</ol>
-    <small class="muted">Giờ là lúc Sổ tra thấy (máy chủ tra 30 phút/lần, 7h–19h), có thể trễ hơn thực tế vài chục phút.</small></div>`}
+    <small class="muted">Giờ là lúc Sổ tra thấy (máy chủ tra 15 phút/lần, 7h–19h), có thể trễ hơn thực tế tới khoảng 15 phút.</small></div>`}
 /* tờ khai đã đi tới đâu mà job còn đứng bước trước: gợi ý bước cần chuyển */
 function tkNext(j){const c=j.tkCheck;if(!c||!c.ok||!isOpen(j.status))return null;const st=j.status;
   if(st!=="Đang khai báo"&&!HQWAIT.includes(st))return null;
