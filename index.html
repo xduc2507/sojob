@@ -530,7 +530,7 @@ tr.sec-B .abtn button.on{background:#8A5A00;border-color:#8A5A00}tr.sec-B{backgr
   .tm-sug{max-height:45vh}
 }
 .mj-img{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:4px 0 10px;padding:10px 12px;border:1.5px dashed #9FC1E8;border-radius:10px;background:#F2F7FD;font-size:14px}
-.mj-img .mj-acts{display:flex;gap:6px}
+.mj-img .mj-acts{display:flex;flex-wrap:wrap;gap:6px}.mj-img .mj-acts .svi{width:15px;height:15px;margin:0 5px 0 0}
 .tbadge{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:#D9534F;color:#fff;font-size:11.5px;line-height:18px;text-align:center}
 .teamchat{display:flex;flex-direction:column;height:calc(100vh - 150px);min-height:320px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r,12px);padding:10px 12px}
 .tm-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--line)}.tm-h b{font-size:16px}.tm-h .muted{font-size:12.5px;color:var(--muted);flex:1}
@@ -3246,9 +3246,9 @@ async function manualJob(status){if(!canEdit()){viewWarn();return}
   const pre=S.group!=="__all"&&S.group!==NOGROUP?S.group:"";
   const IN=(id,label,ph="",type="text",cls="")=>`<label class="fld ${cls}"><span>${label}</span><input name="${id}" type="${type}" placeholder="${esc(ph)}" autocomplete="off" ${id==="fwd"||id==="company"?'list="mj-names"':""}></label>`;
   d.innerHTML=`<div class="sheet lot" role="dialog" aria-modal="true" style="max-width:560px;margin-top:6vh"><h2>Tạo job</h2>
-    <div class="mj-img"><span>${svi("cam")}Có ảnh chụp email / Zalo / chứng từ? <b>Dán vào đây (Ctrl+V)</b> hoặc</span>
-      <span class="mj-acts"><button type="button" class="primary" data-mj="img">Chọn ảnh</button><button type="button" class="ghost" data-mj="text">Dán chữ</button></span>
-      <input type="file" accept="image/*" multiple hidden data-mj="file"></div>
+    <div class="mj-img"><span>${svi("cam")}Có ảnh chụp email / Zalo / chứng từ, hoặc tệp tờ khai? <b>Dán / kéo thả vào đây</b> hoặc</span>
+      <span class="mj-acts"><button type="button" class="primary" data-mj="img">Chọn ảnh</button><button type="button" class="ghost" data-mj="text">Dán chữ</button><button type="button" class="ghost" data-mj="tk" title="Chọn tệp ToKhaiHQ7N / ToKhaiHQ7X (.xlsx, .xls), có thể chọn nhiều tệp: tự đọc số tờ khai, ngày, luồng, mã HQ, MST, công ty, B/L, cont, hàng hoá rồi tạo job">${svi("file")}Tờ khai ECUS</button></span>
+      <input type="file" accept="image/*" multiple hidden data-mj="file"><input type="file" accept=".xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden data-mj="tkf"></div>
     <p class="note" style="margin:0">Hoặc gõ tay: chỉ cần tiêu đề. Ô nào biết thì điền, còn lại điền sau trong phiếu job.${status&&status!==STAGES[0]?` Job sẽ nằm ở cột “${esc(status)}”.`:""}</p>
     <form><div class="g2">${IN("title","Tiêu đề *","VD: Khai nhập 2x40 máy móc cho Cty A","text","full")}
       ${IN("fwd","FWD / đại lý")}${IN("company","Công ty / chủ hàng")}</div>
@@ -3281,6 +3281,11 @@ async function manualJob(status){if(!canEdit()){viewWarn();return}
     d.querySelector('[data-mj="img"]').onclick=()=>fin.click();
     fin.onchange=()=>{const fs=[...fin.files];if(fs.length)toImg(fs)};
     d.querySelector('[data-mj="text"]').onclick=()=>toImg(null,true);
+    const tkf=d.querySelector('[data-mj="tkf"]'),toTk=fs=>{const ok=fs.filter(x=>TK_XL.test(x.name||""));if(!ok.length){toast("Chọn tệp tờ khai ECUS dạng Excel (ToKhaiHQ7N_… / ToKhaiHQ7X_… .xlsx / .xls).");return}done();(async()=>{for(const x of ok)await tkFromFile(null,x)})()};
+    d.querySelector('[data-mj="tk"]').onclick=()=>tkf.click();
+    tkf.onchange=()=>{const fs=[...tkf.files];tkf.value="";if(fs.length)toTk(fs)};
+    d.addEventListener("dragover",e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes("Files"))e.preventDefault()});
+    d.addEventListener("drop",e=>{const fs=[...(e.dataTransfer?.files||[])];if(!fs.length)return;e.preventDefault();e.stopPropagation();if(fs.some(x=>TK_XL.test(x.name||"")))toTk(fs);else toImg(fs.filter(x=>x.type&&x.type.startsWith("image/")))});
     d.addEventListener("paste",e=>{const fs=[...(e.clipboardData?.items||[])].filter(i=>i.kind==="file").map(i=>i.getAsFile()).filter(Boolean);if(fs.length){e.preventDefault();e.stopPropagation();toImg(fs)}});d.addEventListener("click",e=>{if(e.target===d)done()});
     f.onsubmit=async e=>{e.preventDefault();const v={};new FormData(f).forEach((x,k)=>v[k]=String(x).trim());
       if(!v.title.replace(/^\d{1,2}\/\d{1,2}\s*-?\s*/,"").trim()){d.querySelector("[data-e]").textContent="Chưa điền tiêu đề.";f.querySelector("[name=title]").focus();return}
@@ -4821,7 +4826,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-02m";
+const APP_VER="2026-12-02n";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
