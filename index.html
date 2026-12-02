@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="manifest" href="manifest.webmanifest">
 <script src="firebase-config.js?v=483007a3c3"></script>
-<script src="static-shim.js?v=173d49bcc7"></script>
+<script src="static-shim.js?v=44a2be2dad"></script>
 <script>/* giao diện kiểu iOS: mặc định cho mọi người; ?ios=0 tắt, ?ios=1 bật lại (nhớ trên máy) */
 (function(){var on=true;try{var q=location.search.match(/[?&]ios=([01])/);if(q)localStorage.setItem("sojob.ios2",q[1]);on=localStorage.getItem("sojob.ios2")!=="0"}catch(e){}if(on)document.documentElement.classList.add("ios")})();</script>
 <script>/* giao diện app máy tính: bật khi mở bằng app đã cài (cửa sổ riêng); ?desk=1 bật, ?desk=0 tắt (nhớ trên máy) */
@@ -2423,7 +2423,7 @@ function doneSumHtml(j){
     <p class="muted ds-note">Job đã xong nên chỉ hiện thông tin chính để tra lại. Bấm “Xem đầy đủ” để xem trao đổi, báo giá, lịch sử hoặc mở lại job.</p></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-dfull]");if(!b)return;S.detFull.add(b.dataset.dfull);renderDetail(true)});
 function kanbanCard(j){
-  if(j.status===DONE)return `<div class="kc kc-done${S.sel===j.id?" on":""}${S.bulkOn&&S.bulk.has(j.id)?" bsel":""}" draggable="true" data-drag="${j.id}" data-open="${j.id}">
+  if(j.status===DONE)return `<div class="kc kc-done${S.sel===j.id?" on":""}${S.bulkOn&&S.bulk.has(j.id)?" bsel":""}" draggable="true" data-drag="${j.id}" data-open="${j.id}">${cbadge(j,"corner")}
     <button class="mn" data-kmenu="${j.id}" aria-label="Thao tác với job ${esc(j.code)}">⋯</button>
     <span class="t" title="${esc(j.title||"")}">${esc(j.title||"(chưa có tiêu đề)")}</span>
     <span class="kd-l">${[esc(j.code||""),j.company?esc(j.company):"",j.bl?"B/L "+esc(j.bl):"",j.tkNo?"TK "+esc(j.tkNo):""].filter(Boolean).join(" · ")}</span></div>`;
@@ -4165,6 +4165,7 @@ function remAt(o,custom){const d=new Date(),h=(x,m=0)=>{const t=new Date();t.set
   if(o===REM_OPT[3]){const t=h(14);return t>d?+t:+t+864e5}if(o===REM_OPT[4]){const t=h(8);t.setDate(t.getDate()+1);return +t}
   const c=custom?new Date(custom):null;return c&&!isNaN(c)?+c:0}
 async function remAdd(j){
+  if(!remOn(j))return toast(j.status==="Mới nhận"?"Job còn ở Mới nhận nên Sổ chưa nhắc. Chuyển sang bước sau rồi đặt nhắc.":"Job đã xong nên không đặt nhắc nữa.");
   const v=await ask({title:"⏰ Nhắc tôi – "+j.code,text:"Đến giờ, điện thoại sẽ báo kèm ghi chú (app đang mở thì hiện ngay trên màn hình).",ok:"Đặt nhắc",
     fields:[{id:"o",label:"Khi nào",type:"select",options:REM_OPT,value:REM_OPT[1]},{id:"c",label:"Giờ cụ thể (nếu chọn “Chọn giờ…”)",type:"datetime-local"},{id:"n",label:"Nhắc việc gì",value:"",list:["Gọi hãng tàu lấy D/O","Hỏi khách chứng từ còn thiếu","Kiểm tra tờ khai đã thông quan chưa","Đặt xe","Gửi debit cho khách","Gọi khách thanh toán"]}]});
   if(!v)return;const at=remAt(v.o,v.c);if(!at||at<Date.now()-6e4)return toast("Giờ nhắc chưa đúng, chọn lại.");
@@ -4744,7 +4745,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-01a";
+const APP_VER="2026-12-02a";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
