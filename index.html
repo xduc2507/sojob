@@ -2210,7 +2210,32 @@ function saveDoc(path,getBody,delay=500){if(!canEdit()&&/^(partners|meta)\//.tes
       .finally(()=>{if(!timers[path])dirty.delete(path)});
   },delay);
 }
-function queueSave(j,chatOnly){if(!canEdit()&&!chatOnly){viewWarn();return}j.updatedAt=Date.now();saveDoc("jobs/"+j.id,()=>body(j))}
+/* Bản máy chủ của từng job (lần đọc / lưu gần nhất). Lưu job chỉ gửi các ô khác bản này,
+   nên bot hay máy khác sửa ô khác cùng lúc (tra tờ khai, chuyển bước, tin nhắn) không bị ghi đè. */
+const BASE=new Map();
+const stab=v=>JSON.stringify(v,(k,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,k2)=>(o[k2]=x[k2],o),{}):x);
+function jobDiff(base,b){const up={},del=[];
+  new Set([...Object.keys(base),...Object.keys(b)]).forEach(k=>{if(b[k]===undefined){if(base[k]!==undefined)del.push(k)}else if(stab(b[k])!==stab(base[k]))up[k]=b[k]});
+  return {up,del}}
+function saveJob(path,id,getBody,delay=500){
+  dirty.add(path);clearTimeout(timers[path]);
+  timers[path]=setTimeout(()=>{
+    delete timers[path];
+    const snap=JSON.parse(JSON.stringify(getBody()));
+    chains[path]=(chains[path]||Promise.resolve()).then(async()=>{if(!db)return;
+      const base=BASE.get(id),ref=db.doc(path);
+      if(!base||Object.keys(snap).some(k=>/[.~*\/\[\]`]/.test(k))){await ref.set(snap);BASE.set(id,snap);return} // job mới (chưa có trên máy chủ): ghi cả job
+      const {up,del}=jobDiff(base,snap);if(!Object.keys(up).length&&!del.length)return;
+      const FV=window.firebase&&firebase.firestore&&firebase.firestore.FieldValue,w={...up};
+      del.forEach(k=>w[k]=FV?FV.delete():null);
+      try{await ref.update(w)}
+      catch(e){if(/not.?found|không tồn tại/i.test((e?.code||"")+" "+(e?.message||""))){await ref.set(snap);BASE.set(id,snap);return}else throw e} // job đã bị xoá trên máy chủ
+      const nb={...(BASE.get(id)||base),...up};del.forEach(k=>delete nb[k]);BASE.set(id,nb)}) // chỉ cập nhật các ô vừa gửi, giữ nguyên ô máy chủ đổi trong lúc chờ
+      .catch(e=>toast(e?.code==="quota_exceeded"?"Hết dung lượng lưu trữ, hãy xoá bớt job cũ.":"Chưa lưu được: "+(e?.message||e?.code||"lỗi")))
+      .finally(()=>{if(!timers[path])dirty.delete(path)});
+  },delay);
+}
+function queueSave(j,chatOnly){if(!canEdit()&&!chatOnly){viewWarn();return}j.updatedAt=Date.now();saveJob("jobs/"+j.id,j.id,()=>body(j))}
 function saveTpl(){saveDoc("meta/templates",()=>({byType:S.tpl,stall:S.stall,stallV2:true}),700)}
 function partnerOf(name){const k=slug(name);
   if(mineOn())return S.pMine[k]||(S.pMine[k]=Object.assign({name,phone:"",email:"",note:""},JSON.parse(JSON.stringify(S.partners[k]||{}))));
@@ -4826,7 +4851,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-02n";
+const APP_VER="2026-12-02o";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
@@ -5922,7 +5947,15 @@ renderAll(true);
   const fail=err=>{clearTimeout(timer);S.loaded=true;$("#banner").innerHTML=`<div class="banner">Mất kết nối kho dữ liệu (${esc(err?.code)}). Tải lại trang để thử lại.</div>`;renderAll()};
   const onJobs=(docs,fromCache)=>{
     const local=new Map(S.all.map(j=>[j.id,j]));
-    S.all=docs.map(d=>dirty.has("jobs/"+d.id)&&local.has(d.id)?local.get(d.id):fixJob(Object.assign({id:d.id},JSON.parse(JSON.stringify(d.data())))));
+    S.all=docs.map(d=>{const raw=JSON.parse(JSON.stringify(d.data())),loc=local.get(d.id),base=BASE.get(d.id);
+      if(!(dirty.has("jobs/"+d.id)&&loc)){BASE.set(d.id,raw);return fixJob(Object.assign({id:d.id},JSON.parse(JSON.stringify(raw))))}
+      if(base){ // đang sửa dở: giữ ô mình đã đổi, lấy ô máy chủ (bot, máy khác) vừa đổi
+        const srv=fixJob(Object.assign({id:d.id},JSON.parse(JSON.stringify(raw)))),mine=body(loc);
+        new Set([...Object.keys(base),...Object.keys(raw)]).forEach(k=>{
+          if(stab(raw[k])===stab(base[k])||stab(mine[k])!==stab(base[k]))return;
+          if(srv[k]===undefined)delete loc[k];else loc[k]=srv[k]});
+        BASE.set(d.id,raw)}
+      return loc});
     local.forEach((j,id)=>{if(dirty.has("jobs/"+id)&&!S.all.some(x=>x.id===id))S.all.push(j)});
     applySpace();if(!fromCache){S.jobsServer=true;splitPartners()}
     if(!fromCache){clearTimeout(timer);$("#banner").innerHTML=""}
