@@ -1280,6 +1280,7 @@ table.q td input::placeholder{color:#b3b8c0;font-weight:400}
 .cpb{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;min-height:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#007AFF!important;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer}
 .cpb .svi{width:16px;height:16px;margin:0!important}.cpb.ok{color:#34C759!important}
 .cpb.inl{position:static;transform:none;width:28px;height:28px}
+.kc .tg .kcode{background:transparent!important;border:1px solid var(--line)!important;color:var(--muted)!important;font-weight:600;letter-spacing:.01em}
 /* thẻ Tờ khai ở đầu phần Lô hàng */
 #detail .lot .tk-card.drop-on{outline:2px dashed #007AFF;outline-offset:2px;background:color-mix(in srgb,#007AFF 6%,var(--surface))}
 #detail .lot .tk-card .tkc-f{gap:6px;flex-wrap:wrap}
@@ -2469,7 +2470,7 @@ function kanbanCard(j){
     <span class="kd-l">${[esc(j.code||""),j.company?esc(j.company):"",j.bl?"B/L "+esc(j.bl):"",j.tkNo?"TK "+esc(j.tkNo):""].filter(Boolean).join(" · ")}</span></div>`;
   const done=(j.tasks||[]).filter(t=>t.done).length,all=(j.tasks||[]).length,who=groupKey(j),svc=svcOf(j);
   const desc=j.pol||j.pod?`${j.pol||"?"} → ${j.pod||"?"}`:""; // chỉ giữ tuyến: thẻ gọn, xem được nhiều job
-  const tags=[odState(j)==="none"?'<span class="odm">Thiếu lý do</span>':"",`<span class="sv sv-${svc==="HQ"?"hq":svc==="VC"?"vc":"both"}">${svcTag(j)}</span>`,j.priority==="Gấp"?'<span class="u">GẤP</span>':"",
+  const tags=[j.code?`<span class="kcode mono" title="Mã job">${esc(j.code)}</span>`:"",odState(j)==="none"?'<span class="odm">Thiếu lý do</span>':"",`<span class="sv sv-${svc==="HQ"?"hq":svc==="VC"?"vc":"both"}">${svcTag(j)}</span>`,j.priority==="Gấp"?'<span class="u">GẤP</span>':"",
     j.bl?`<span title="Số B/L">${esc(j.bl)}</span>`:"",hasVC(j)&&isTruck(j)?'<span>Xe tải</span>':"",hasVC(j)&&isTruck(j)&&j.cbm?`<span title="Số khối">${esc(j.cbm)} m³</span>`:"",hasVC(j)&&!isTruck(j)&&j.yard?`<span title="Bãi hạ cont">Hạ: ${esc(j.yard)}</span>`:"",j.cont?`<span title="${isTruck(j)?"Xe / tải trọng":"Số cont"}">${esc(j.cont)}</span>`:"",
     j.lane?`<span class="ln ln-${j.lane==="Xanh"?"g":j.lane==="Vàng"?"y":"r"}">Luồng ${esc(j.lane)}</span>`:"",
     depositPending(j)?'<span class="w">Chưa hoàn cược</span>':"",mvMissing(j)?'<span class="w" title="Tờ khai đã thông quan, chưa lấy mã vạch">Chưa lấy MV</span>':"",j.coNeed==="Có"&&j.coStatus!=="Đã cấp"&&isOpen(j.status)?`<span class="w" title="C/O form ${esc(j.coForm||"?")}">C/O ${esc(j.coStatus||"chưa xin")}</span>`:"",
@@ -4800,7 +4801,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-02h";
+const APP_VER="2026-12-02i";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
