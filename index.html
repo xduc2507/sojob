@@ -1266,6 +1266,33 @@ table.q td input::placeholder{color:#b3b8c0;font-weight:400}
 .ds-note{margin:0;font-size:12.5px}
 .kc.kc-done{opacity:.85}.kc.kc-done .t{font-weight:500}
 .kc .kd-l{display:block;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+/* Lô hàng: nhóm kiểu danh sách Cài đặt iOS — tên ô bên trái, giá trị bên phải, chạm để sửa */
+#detail .lot .lg-h{margin:16px 4px 6px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600}
+#detail .lot .lg{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+#detail .lot .lg .fld{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px;margin:0!important;padding:0 12px!important;min-height:46px;border-bottom:.5px solid var(--line);position:relative;text-align:left}
+#detail .lot .lg>.fld:last-child,#detail .lot .lg>.lg-act:last-child{border-bottom:0}
+#detail .lot .lg .fld>span{flex:0 0 36%;max-width:150px;margin:0!important;font-size:14px;color:var(--muted);font-weight:500;text-align:left}
+#detail .lot .lg .fld input,#detail .lot .lg .fld select{flex:1;min-width:0;width:auto;border:0!important;background:transparent!important;box-shadow:none!important;text-align:right;text-align-last:right;padding:8px 0!important;min-height:44px;font-size:15px!important;color:var(--ink)!important;border-radius:8px}
+#detail .lot .lg .fld input:focus,#detail .lot .lg .fld select:focus{background:var(--ios-fill,rgba(118,118,128,.12))!important;text-align:left;text-align-last:left;padding:8px 10px!important;outline:none}
+#detail .lot .lg .fld.has-cp input{padding-right:36px!important}
+#detail .lot .lg .lanesel.ln-y{color:#B07800!important}#detail .lot .lg .lanesel.ln-r{color:#D63A30!important}#detail .lot .lg .lanesel.ln-g{color:#1E8E3E!important}
+#detail .lot .lg-act{display:flex;justify-content:flex-end;padding:4px 8px;border-top:.5px solid var(--line)}
+.cpb{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;min-height:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#007AFF!important;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer}
+.cpb .svi{width:16px;height:16px;margin:0!important}.cpb.ok{color:#34C759!important}
+.cpb.inl{position:static;transform:none;width:28px;height:28px}
+/* thẻ Tờ khai ở đầu phần Lô hàng */
+#detail .lot .tk-card{margin:14px 0 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.tkc-h{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;font-size:15px}
+.tkc-h .tkc-l{color:var(--muted);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}.tkc-h b.mono{font-size:16px;letter-spacing:.02em}
+.tkc-ln{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px}.tkc-ln i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.tkc-ln.ln-g{background:#E3F6E8;color:#1E8E3E}.tkc-ln.ln-y{background:#FFF4D6;color:#9A6B00}.tkc-ln.ln-r{background:#FDE7E7;color:#C0392B}
+.tkc-st{margin-left:auto;font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--surface-2)}.tkc-st.ok{background:#E3F6E8;color:#1E8E3E}.tkc-st.bad{color:var(--bad)}.tkc-st.muted{color:var(--muted);font-weight:500}
+html[data-theme="dark"] .tkc-ln.ln-g,html[data-theme="dark"] .tkc-st.ok{background:#173321;color:#6BCB77}html[data-theme="dark"] .tkc-ln.ln-y{background:#352915;color:#E0AE4B}html[data-theme="dark"] .tkc-ln.ln-r{background:#3A1C1A;color:#F2766B}
+@media (prefers-color-scheme: dark){html:not([data-theme="light"]) .tkc-ln.ln-g,html:not([data-theme="light"]) .tkc-st.ok{background:#173321;color:#6BCB77}html:not([data-theme="light"]) .tkc-ln.ln-y{background:#352915;color:#E0AE4B}html:not([data-theme="light"]) .tkc-ln.ln-r{background:#3A1C1A;color:#F2766B}}
+#detail .lot .tk-card .mvrow{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+#detail .lot .tk-card .mvbtn{min-height:34px!important;padding:6px 12px!important;font-size:14px!important;width:auto!important}
+#detail .lot .tk-card .tkinfo{flex:1 1 100%;min-width:0}#detail .lot .tk-card .tkinfo .tkst{display:none}#detail .lot .tk-card .tkinfo small{font-size:12px;color:var(--muted)}
+#detail .lot .tk-card .tk-tl{padding:8px 10px}#detail .lot .tk-card .tk-tl>small{font-size:11.5px}#detail .lot .tk-card .tk-tl,#detail .lot .tk-card .mv-row{margin-top:10px}
 /* mã vạch */
 .mv-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 0;padding:9px 12px;border-radius:12px;font-size:14px;border:1px solid var(--line)}
 .mv-row>span{flex:1;min-width:180px}.mv-row>.svi{width:16px;height:16px;flex:none}.mv-row small{color:var(--muted)}
@@ -3558,6 +3585,12 @@ document.addEventListener("click",e=>{if(!QADD||e.target.closest(".qpre,[data-ac
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&QADD){QADD=null;document.querySelector(".qpre")?.remove();document.querySelectorAll("[data-act=qadd],[data-act=qaddch]").forEach(x=>x.classList.remove("on"))}});
 const dropFee=(j,name)=>{if(j.quote)j.quote=j.quote.filter(q=>q.name!==name)};
 const CO_FORMS=["E","D","AK","AJ","VJ","RCEP","CPTPP","EUR.1","B","Khác"];
+/* ô có nút chép (số tờ khai, B/L, cont, MST): chạm biểu tượng là chép ngay để dán vào ECUS / web hãng tàu / Zalo */
+const LC=(f,label,val,ph="")=>`<label class="fld has-cp"><span>${label}</span><input id="f-${f}" data-f="${f}" type="text" value="${esc(val||"")}" placeholder="${esc(ph)}"><button type="button" class="cpb" data-copyf="${f}" aria-label="Chép ${esc(label)}" title="Chép">${svi("copy")}</button></label>`;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-copyf]");if(!b)return;e.preventDefault();e.stopPropagation();
+  const el=document.getElementById("f-"+b.dataset.copyf),v=String(el&&el.value||"").trim();if(!v)return toast("Ô này đang trống.");
+  const done=()=>{toast("Đã chép: "+v);b.classList.add("ok");setTimeout(()=>b.classList.remove("ok"),1200)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(done,()=>{el.focus();el.select();toast("Đã bôi đen, bấm Chép trên bàn phím.")});else{el.focus();el.select();toast("Đã bôi đen, bấm Chép trên bàn phím.")}},true);
 const LF=(f,label,val,ph="",cls="",type="text")=>`<label class="fld ${cls}"><span>${label}</span><input id="f-${f}" data-f="${f}" type="${type}" value="${esc(val||"")}" placeholder="${esc(ph)}"></label>`;
 const MORE=["pol","pod","incoterm","refs","contact","summary","questions"];
 function lotSec(j){
@@ -3580,13 +3613,13 @@ function lotSec(j){
   const hangRow=`<div class="row1"><b>Hàng</b>${chips2("type",["Khai HQ nhập","Khai HQ xuất"],j.type==="Khai HQ xuất"?"Khai HQ xuất":j.type==="Khai HQ nhập"?"Khai HQ nhập":"",[svi("imp")+"Nhập khẩu",svi("exp")+"Xuất khẩu"])}</div>`;
   const hqBlk=`${vc?`<div class="sub">Hải quan</div>`:""}
     ${OPT_OPEN===j.id&&["Khai HQ nhập","Khai HQ xuất"].includes(j.type)?`<div class="row1"><b>Tuỳ chọn</b><div class="chips2 chk" role="group">${CHECKS.map(([k,l,ic,fee])=>{const on=(j.checks||[]).includes(k);return `<button type="button" class="${on?"on":""}" title="${fee.slice(4)}" data-set="chk" data-v="${k}" aria-pressed="${on}">${on?svi("ok"):svi(ic)}${l}</button>`}).join("")}${j.type==="Khai HQ xuất"||j.coNeed==="Có"?`<button type="button" class="${j.coNeed==="Có"?"on":""}" title="Xin C/O" data-set="coNeed" data-v="Có" aria-pressed="${j.coNeed==="Có"}">${j.coNeed==="Có"?svi("ok"):svi("co")}C/O</button>`:""}</div></div>`:""}
-    <div class="g2"><div class="dbmst">${LF("mst","MST khách",j.mst,"10 hoặc 13 số")}<button type="button" class="ghost sm" data-act="mstFind" title="Lấy tên, địa chỉ đầy đủ theo đăng ký thuế (dùng khi ra debit)">${svi("search")}Tra MST</button></div>${LF("hqCode","Mã Hải quan",j.hqCode,"VD: 02CI")}
-      ${LF("tkNo","Số tờ khai",j.tkNo,"12 số")}${LF("tkDate","Ngày tờ khai",j.tkDate,"","","date")}
-      <label class="fld"><span>Luồng</span><select id="f-lane" data-f="lane" class="lanesel ln-${{Xanh:"g",Vàng:"y",Đỏ:"r"}[j.lane]||"0"}"><option value="">Chọn luồng</option>${["Xanh","Vàng","Đỏ"].map(v=>`<option value="${v}"${j.lane===v?" selected":""}>Luồng ${v.toLowerCase()}</option>`).join("")}</select></label>${LF("hqOfficer","Cán bộ HQ làm tờ khai",j.hqOfficer,"Tên người hải quan")}
-      ${j.type==="Khai HQ xuất"?LF("bl","Số booking",j.bl,"VD: BKG2411087"):LF("bl","Số B/L",j.bl,"VD: HPH123456789")}${LF("cont",truck?"Số xe / tải trọng":"Số cont",j.cont,truck?"VD: 1 xe 8 tấn":"VD: 2x40HC TGHU1234567")}</div>
+    ${tkCard(j)}
+    <div class="lg-h">Khách hàng</div><div class="lg">${LC("mst","MST khách",j.mst,"10 hoặc 13 số")}${LF("hqCode","Mã Hải quan",j.hqCode,"VD: 02CI")}
+      <div class="lg-act"><button type="button" class="ghost sm" data-act="mstFind" title="Lấy tên, địa chỉ đầy đủ theo đăng ký thuế (dùng khi ra debit)">${svi("search")}Tra MST</button></div></div>
     ${mstInfo(j)}
-    <div class="g2">${LF("cargo","Hàng hoá / số lượng",j.cargo,"VD: Máy móc, 25 kiện","full")}</div>
-    ${tkCheckRow(j)}${mvRow(j)}${tkTimeline(j)}
+    <div class="lg-h">Tờ khai</div><div class="lg">${LC("tkNo","Số tờ khai",j.tkNo,"12 số")}${LF("tkDate","Ngày tờ khai",j.tkDate,"","","date")}
+      <label class="fld"><span>Luồng</span><select id="f-lane" data-f="lane" class="lanesel ln-${{Xanh:"g",Vàng:"y",Đỏ:"r"}[j.lane]||"0"}"><option value="">Chọn luồng</option>${["Xanh","Vàng","Đỏ"].map(v=>`<option value="${v}"${j.lane===v?" selected":""}>Luồng ${v.toLowerCase()}</option>`).join("")}</select></label>${LF("hqOfficer","Cán bộ HQ",j.hqOfficer,"Tên người hải quan")}</div>
+    <div class="lg-h">Vận đơn & hàng</div><div class="lg">${j.type==="Khai HQ xuất"?LC("bl","Số booking",j.bl,"VD: BKG2411087"):LC("bl","Số B/L",j.bl,"VD: HPH123456789")}${LC("cont",truck?"Số xe / tải trọng":"Số cont",j.cont,truck?"VD: 1 xe 8 tấn":"VD: 2x40HC TGHU1234567")}${LF("cargo","Hàng hoá",j.cargo,"VD: Máy móc, 25 kiện")}</div>
     ${j.coNeed==="Có"?`<div class="sub">Xin C/O</div><div class="row1"><b>Form</b>${chips2("coForm",CO_FORMS,j.coForm||"")}</div>
     <div class="g2">${LF("coNo","Số C/O",j.coNo,"Số trên C/O")}${LF("coDate","Ngày cấp C/O",j.coDate,"","","date")}</div>
     <div class="row1"><b>Tình trạng</b>${chips2("coStatus",["Đang làm hồ sơ","Đã nộp","Đã cấp"],j.coStatus||"")}</div>`:""}`;
@@ -4757,7 +4790,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-02c";
+const APP_VER="2026-12-02d";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
@@ -5408,9 +5441,9 @@ function tkTimeline(j,brief){const L=Array.isArray(j.tkLog)?j.tkLog:[];if(!L.len
     if(x.l&&x.l!==p.l)t.push(`<span class="ln ln-${x.l==="Xanh"?"g":x.l==="Vàng"?"y":"r"}">Luồng ${esc(x.l)}</span>`);
     if(x.s&&x.s!==p.s)t.push(esc(x.s));
     return t.length?{at:x.at,h:t.join(" · "),tq:RE_TQ.test(x.s||"")}:null}).filter(Boolean);
-  const tq=ev.find(e=>e.tq),dur=tq?tkDur(tq.at-L[0].at):"";
+  const tq=ev.find(e=>e.tq),dur=tq&&!RE_TQ.test(L[0].s||"")?tkDur(tq.at-L[0].at):""; // lần đầu tra đã thông quan: không biết mất bao lâu
   if(brief)return `<div class="tk-tl brief">${svi("hour")}<span>${ev.map(e=>`${e.h} <small>${tkT(e.at)}</small>`).join(" → ")}${dur?` <b>(${dur})</b>`:""}</span></div>`;
-  return `<div class="tk-tl"><div class="tk-tl-h">${svi("hour")}Dòng thời gian tờ khai${dur?` · <b>thông quan sau ${dur}</b>`:""}</div><ol>${ev.map(e=>`<li class="${e.tq?"ok":""}"><small>${tkT(e.at)}</small><span>${e.h}</span></li>`).join("")}</ol>
+  return `<div class="tk-tl"><div class="tk-tl-h">${svi("hour")}<span>Dòng thời gian tờ khai${dur?` · <b>thông quan sau ${dur}</b>`:""}</span></div><ol>${ev.map(e=>`<li class="${e.tq?"ok":""}"><small>${tkT(e.at)}</small><span>${e.h}</span></li>`).join("")}</ol>
     <small class="muted">Giờ là lúc Sổ tra thấy (máy chủ tra 30 phút/lần, 7h–19h), có thể trễ hơn thực tế vài chục phút.</small></div>`}
 /* tờ khai đã đi tới đâu mà job còn đứng bước trước: gợi ý bước cần chuyển */
 function tkNext(j){const c=j.tkCheck;if(!c||!c.ok||!isOpen(j.status))return null;const st=j.status;
@@ -5434,6 +5467,11 @@ function mvRow(j){if(svcOf(j)==="VC")return "";
   return `<div class="mv-row need">${svi("pkg")}<span>Tờ khai đã ${RE_TQ.test(j.tkCheck.status||"")?esc(String(j.tkCheck.status).toLowerCase()):"có mã vạch"}, <b>chưa lấy mã vạch</b>.${isMine(j)&&j.od?" Lưu tệp tên có “MaVach” vào thư mục lô là Sổ tự đánh dấu.":""}</span>${canEdit()?`<button type="button" class="primary sm" data-act="mvDone">✓ Đã lấy mã vạch</button>`:""}</div>`}
 function mvMark(j,on,file){if(on){j.mvAt=Date.now();j.mvBy=window.SOJOB_USER||me();if(file)j.mvFile=file;logH(j,{kind:"note",note:"Đã lấy mã vạch"+(file?": "+file.name:"")})}
   else{delete j.mvAt;delete j.mvBy;delete j.mvFile;logH(j,{kind:"note",note:"Bỏ đánh dấu đã lấy mã vạch"})}queueSave(j)}
+function tkCard(j){const c=j.tkCheck,tk=String(j.tkNo||"").trim(),ln=(c&&c.ok&&c.lane)||j.lane||"";
+  const st=c?c.ok?`<span class="tkc-st ${RE_TQ.test(c.status||"")?"ok":""}">${esc(c.status||"Có mã vạch")}</span>`:`<span class="tkc-st bad">${esc(c.msg||"Chưa có kết quả")}</span>`:`<span class="tkc-st muted">Chưa kiểm tra</span>`;
+  return `<div class="tk-card"><div class="tkc-h"><span class="tkc-l">Tờ khai</span>${tk?`<b class="mono">${esc(tk)}</b><button type="button" class="cpb inl" data-copyf="tkNo" aria-label="Chép số tờ khai" title="Chép">${svi("copy")}</button>`:`<span class="muted">chưa có số</span>`}
+    ${ln?`<span class="tkc-ln ln-${ln==="Xanh"?"g":ln==="Vàng"?"y":"r"}"><i></i>Luồng ${esc(ln.toLowerCase())}</span>`:""}${st}</div>
+    ${tkCheckRow(j)}${mvRow(j)}${tkTimeline(j)}</div>`}
 function tkCheckRow(j){const c=j.tkCheck,busy=TK_BUSY===j.id;
   const line=!c?"":c.ok?`<span class="tkst ok">${/thông quan/i.test(c.status)?svi("okc"):svi("pkg")}<b>${esc(c.status||"Đã có mã vạch")}</b>${c.lane?` · ${c.lane==="Xanh"?'<i class="ldot g"></i>':c.lane==="Vàng"?'<i class="ldot y"></i>':c.lane==="Đỏ"?'<i class="ldot r"></i>':""}Luồng ${esc(c.lane)}`:""}${c.kind?` · ${esc(c.kind)}`:""}</span>`
     :`<span class="tkst bad">${/chưa được cấp phép/i.test(c.msg||"")?svi("hour"):svi("xc")}${esc(c.msg||"Chưa có kết quả")}</span>`;
