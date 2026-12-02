@@ -2,13 +2,17 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="manifest" href="manifest.webmanifest">
 <script src="firebase-config.js?v=483007a3c3"></script>
-<script src="static-shim.js?v=44a2be2dad"></script>
+<script src="static-shim.js?v=fa91aee35c"></script>
 <script>/* giao diện kiểu iOS: mặc định cho mọi người; ?ios=0 tắt, ?ios=1 bật lại (nhớ trên máy) */
-(function(){var on=true;try{var q=location.search.match(/[?&]ios=([01])/);if(q)localStorage.setItem("sojob.ios2",q[1]);on=localStorage.getItem("sojob.ios2")!=="0"}catch(e){}if(on)document.documentElement.classList.add("ios")})();</script>
+(function(){var on=true;try{var q=location.search.match(/[?&]ios=([01])/);if(q)localStorage.setItem("sojob.ios2",q[1]);on=localStorage.getItem("sojob.ios2")!=="0"}catch(e){}if(on)document.documentElement.classList.add("ios")})();
+/* giao diện Mây (hiện đại, sáng/tối) đè lên lớp ios: mặc định; ?may=0 tắt, ?may=1 bật lại (nhớ trên máy) */
+(function(){var h=document.documentElement,on=true;try{var q=location.search.match(/[?&]may=([01])/);if(q)localStorage.setItem("sojob.may",q[1]);on=localStorage.getItem("sojob.may")!=="0"}catch(e){}if(on&&h.classList.contains("ios"))h.classList.add("may")})();
+/* đổi kiểu trong Cài đặt: "may" (Mây, mới) hoặc "ios" (cũ); trả về kiểu đang dùng */
+window.sojobStyle=function(v){var h=document.documentElement;if(v==="may"||v==="ios"){try{localStorage.setItem("sojob.may",v==="may"?"1":"0")}catch(e){}h.classList.toggle("may",v==="may"&&h.classList.contains("ios"));try{window.dispatchEvent(new Event("resize"))}catch(e){}}return h.classList.contains("may")?"may":"ios"};</script>
 <script>/* giao diện app máy tính: bật khi mở bằng app đã cài (cửa sổ riêng); ?desk=1 bật, ?desk=0 tắt (nhớ trên máy) */
 (function(){try{var q=location.search.match(/[?&]desk=([01])/);if(q)localStorage.setItem("sojob.desk",q[1]);var v=localStorage.getItem("sojob.desk");
 if(!document.documentElement.classList.contains("ios")&&(v==="1"||(v!=="0"&&matchMedia("(display-mode: standalone)").matches)))document.documentElement.classList.add("desk")}catch(e){}})();</script>
-<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A0B0E" media="(prefers-color-scheme: dark)">
 <script>/* giao diện Tự động / Sáng / Tối (Cài đặt → Giao diện), nhớ trên từng máy */
 window.sojobTheme=function(v){var h=document.documentElement;try{if(v===undefined)v=localStorage.getItem("sojob.theme")||"auto";else localStorage.setItem("sojob.theme",v)}catch(e){v=v||"auto"}
 if(v==="light"||v==="dark")h.setAttribute("data-theme",v);else h.removeAttribute("data-theme");
@@ -2083,6 +2087,126 @@ html.ios[data-theme="dark"] .ds-grid>div{border-bottom:.5px solid rgba(84,84,88,
 html.ios[data-theme="dark"] .modal .sheet{background:#1C1C1E!important;box-shadow:none!important}
 html.ios[data-theme="dark"] .det-bar{background:rgba(28,28,30,.82)!important;border-top-color:rgba(84,84,88,.6)!important}
 
+/* ===== Giao diện Mây (mặc định từ 12/2026; ?may=0 tắt). Đè lên lớp ios: nền xám nhạt, thẻ trắng viền mảnh + bóng nhẹ, màu nhấn tím-xanh, chữ Inter, mã số JetBrains Mono. Màn rộng ≥1100px: thanh bên trái (các màn + chọn sổ) và hàng ô số. Bản tối kiểu "Đêm". ===== */
+html.ios.may{--bg:#F6F7F9;--surface:#fff;--surface-2:#F9FAFB;--ink:#0F1115;--muted:#5C6370;--line:#E8E9ED;--line-2:#DCDEE3;
+  --accent:#5B5BF0;--accent-2:#7A5BF0;--accent-ink:#fff;--accent-soft:#EEEEFE;--primary:#5B5BF0;--info:#4B4BE0;--info-soft:#EEEEFE;--nav:#5B5BF0;--row-sel:#5B5BF0;--step-on:#5B5BF0;--violet:#7A5BF0;
+  --ios-fill:#EEF0F3;--ios-fill2:#E4E6EB;--ios-glass:rgba(255,255,255,.9);--ios-sel:#fff;--ios-pop:#fff;
+  --side:#fff;--side-act:#F1F1FE;--side-act-ink:#4B4BE0;--may-col:#EFF0F3;--may-kpi-bd:#E8E9ED;
+  --sh:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06);--sh-h:0 8px 24px rgba(16,24,40,.10),0 2px 6px rgba(16,24,40,.06);
+  --f-body:"Inter","Be Vietnam Pro",system-ui,"Segoe UI",sans-serif;--f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme:dark){html.ios.may:not([data-theme="light"]){--bg:#0A0B0E;--surface:#15171C;--surface-2:#1A1C22;--ink:#EDEEF1;--muted:#9BA1AC;--line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.13);
+  --accent:#7C7CFF;--accent-2:#A07CFF;--accent-ink:#0A0B0E;--accent-soft:rgba(124,124,255,.16);--primary:#7C7CFF;--info:#9C9CFF;--info-soft:rgba(124,124,255,.16);--nav:#7C7CFF;--row-sel:#7C7CFF;--step-on:#7C7CFF;
+  --ios-fill:rgba(255,255,255,.06);--ios-fill2:rgba(255,255,255,.1);--ios-glass:rgba(14,15,19,.88);--ios-sel:#262832;--ios-pop:#1A1C22;
+  --side:#0E0F13;--side-act:rgba(124,124,255,.15);--side-act-ink:#B9B9FF;--may-col:#111216;--may-kpi-bd:rgba(255,255,255,.06);
+  --sh:0 0 0 1px rgba(255,255,255,.06);--sh-h:0 0 0 1px rgba(124,124,255,.35),0 10px 30px rgba(0,0,0,.5)}}
+html.ios.may[data-theme="dark"]{--bg:#0A0B0E;--surface:#15171C;--surface-2:#1A1C22;--ink:#EDEEF1;--muted:#9BA1AC;--line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.13);
+  --accent:#7C7CFF;--accent-2:#A07CFF;--accent-ink:#0A0B0E;--accent-soft:rgba(124,124,255,.16);--primary:#7C7CFF;--info:#9C9CFF;--info-soft:rgba(124,124,255,.16);--nav:#7C7CFF;--row-sel:#7C7CFF;--step-on:#7C7CFF;
+  --ios-fill:rgba(255,255,255,.06);--ios-fill2:rgba(255,255,255,.1);--ios-glass:rgba(14,15,19,.88);--ios-sel:#262832;--ios-pop:#1A1C22;
+  --side:#0E0F13;--side-act:rgba(124,124,255,.15);--side-act-ink:#B9B9FF;--may-col:#111216;--may-kpi-bd:rgba(255,255,255,.06);
+  --sh:0 0 0 1px rgba(255,255,255,.06);--sh-h:0 0 0 1px rgba(124,124,255,.35),0 10px 30px rgba(0,0,0,.5)}
+html.ios.may body{background:var(--bg);font-family:var(--f-body);letter-spacing:-.006em}
+html.ios.may .mono,html.ios.may .kcode{font-family:var(--f-mono)!important;letter-spacing:-.01em}
+/* thanh trên */
+html.ios.may .top{background:var(--ios-glass)!important;border-bottom:1px solid var(--line)!important}
+html.ios.may .top .brand b{font-weight:700;letter-spacing:-.01em}
+html.ios.may .top input{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:10px;min-height:40px;box-shadow:var(--sh)}
+html.ios.may .top input:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--accent-soft)}
+html.ios.may button.primary,html.ios.may .top #btnManual{background:linear-gradient(180deg,var(--accent-2),var(--accent))!important;color:#fff!important;border-radius:10px!important;font-weight:600;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 4px 12px color-mix(in srgb,var(--accent) 28%,transparent)!important}
+html.ios.may button.primary.bad,html.ios.may button.danger:not(.ghost){background:#E5342A!important;box-shadow:none!important}
+html.ios.may .top button:not(.primary):not(#btnManual):not(.space button),html.ios.may .nbell{background:var(--surface)!important;border:1px solid var(--line)!important;box-shadow:var(--sh)!important}
+/* công tắc (tab, sổ, Gọn/Đủ) */
+html.ios.may .tabs,html.ios.may .top .space,html.ios.may .kg-sw{background:var(--surface-2)!important;border:1px solid var(--line)!important;border-radius:10px!important}
+html.ios.may .tabs button.on,html.ios.may .tabs:has(>.ios-ind)>button.on,html.ios.may .top .space button.on:not(#btnManual){color:var(--ink)!important}
+html.ios.may .tabs>.ios-ind,html.ios.may .top .space>.ios-ind{background:var(--surface)!important;box-shadow:var(--sh)!important;border-radius:8px!important}
+html.ios.may .tabs button .ic-fa{color:var(--muted)}html.ios.may .tabs button.on .ic-fa{color:var(--accent)}
+html.ios.may .kg-sw button.on{background:var(--surface)!important;color:var(--ink)!important;box-shadow:var(--sh)!important}
+html.ios.may .app>.bar{background:color-mix(in srgb,var(--bg) 88%,transparent)}
+/* cột */
+html.ios.may .kb .col{background:var(--may-col)!important;border:0!important;border-radius:16px!important;box-shadow:none!important}
+html.ios.may .kb .col-h{box-shadow:none!important;background:transparent!important}
+html.ios.may .kb .col-h .nm{font-weight:600;letter-spacing:-.01em}
+html.ios.may .kb .col-h .nm::before{width:8px!important;height:8px!important;min-width:8px!important;font-size:0!important;padding:0!important;border-radius:50%!important;box-shadow:none!important;margin-top:6px}
+html.ios.may .kb .col-h .nm .n{background:var(--surface)!important;color:var(--muted)!important;box-shadow:var(--sh)!important;border-radius:20px!important;font-weight:600}
+html.ios.may .kb .col-h .add{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--muted)!important}
+/* thẻ */
+html.ios.may .kb .kc:not(.late):not(.over){background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:var(--sh)!important}
+html.ios.may .kb .kc:not(.late):not(.over):hover{box-shadow:var(--sh-h)!important;transform:translateY(-1px)}
+html.ios.may .kb .kc.on:not(.late):not(.over){border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--accent-soft),var(--sh)!important}
+html.ios.may .kb .kc.late,html.ios.may .kb .kc.over{border-radius:12px!important;box-shadow:0 6px 18px rgba(229,52,42,.26)!important}
+html.ios.may .kb .kc.kg.late,html.ios.may[data-theme] .kb .kc.kg.late{background:linear-gradient(160deg,#FF5E52 0%,#EE3B2F 55%,#DC3126 100%)!important;color:#fff!important;border:0!important;border-left:3px solid rgba(255,255,255,.75)!important}
+html.ios.may .kb .col-b>.none{background:transparent!important;border:1.5px dashed var(--line-2)!important;color:var(--muted)!important;box-shadow:none!important}
+html.ios.may .kb .kc .t{font-weight:600;letter-spacing:-.01em}
+html.ios.may .kb .kc .sv{border-radius:6px!important}
+html.ios.may .kb .kc:not(.late) .sv{background:var(--accent-soft)!important;color:var(--side-act-ink)!important;border:0!important}
+html.ios.may .kb .kc .ft .av{box-shadow:0 0 0 2px var(--surface)}
+.kc .kg-pg{display:none}
+html.ios.may .kb .kc .kg-pg{display:block;height:4px;border-radius:4px;background:var(--line);margin:8px 0 2px;overflow:hidden}
+html.ios.may .kb .kc .kg-pg i{display:block;height:100%;border-radius:4px;background:var(--c,var(--accent))}
+html.ios.may .kb .kc.late .kg-pg{background:rgba(255,255,255,.3)}html.ios.may .kb .kc.late .kg-pg i{background:#fff}
+html.ios.may .kb .kc .kg-3{border-top:1px dashed var(--line);padding-top:7px;margin-top:6px}
+html.ios.may .kb .kc.late .kg-3{border-top-color:rgba(255,255,255,.3)}
+/* phiếu job, hộp thoại, thẻ chung */
+html.ios.may #detail{background:var(--surface)!important}
+html.ios.may .modal>div,html.ios.may .modal .box,html.ios.may dialog{border-radius:16px!important}
+html.ios.may .card{border-color:var(--line)}
+html.ios.may input:not([type=checkbox]):not([type=radio]):not([type=range]):focus,html.ios.may select:focus,html.ios.may textarea:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--accent-soft)!important;outline:0}
+/* màn Hôm nay: 4 ô thành thẻ trắng, chỉ ô Quá hạn còn tô đỏ khi có job */
+html.ios.may .tdw-i:not(.bad),html.ios.may .tdw-i.bad.zero{background:var(--surface)!important;background-image:none!important;border:1px solid var(--line)!important;box-shadow:var(--sh)!important;color:var(--ink)!important}
+html.ios.may .tdw-i:not(.bad) b,html.ios.may .tdw-i.bad.zero b{color:var(--ink)!important}
+html.ios.may .tdw-i:not(.bad) .tdw-l,html.ios.may .tdw-i.bad.zero .tdw-l{color:var(--muted)!important}
+html.ios.may .tdw-i.due .tdw-ic{color:#C27803!important}html.ios.may .tdw-i.ok .tdw-ic{color:#0E9F6E!important}html.ios.may .tdw-i.pay .tdw-ic{color:var(--accent)!important}html.ios.may .tdw-i.bad.zero .tdw-ic{color:#E5342A!important}
+html.ios.may .tdw-i.bad:not(.zero){background:linear-gradient(160deg,#FF5E52 0%,#EE3B2F 55%,#DC3126 100%)!important;border:0!important;box-shadow:0 6px 18px rgba(229,52,42,.26)!important}
+html.ios.may .tdw-i[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:2px}
+/* hàng ô số (chỉ màn rộng) */
+.kpis{display:none}
+@media (min-width:1100px){
+  html.ios.may .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:2px 0 16px}
+  html.ios.may body.has-detail .kpis{display:none}
+  html.ios.may .kpi{display:flex;align-items:center;gap:14px;text-align:left;background:var(--surface)!important;border:1px solid var(--may-kpi-bd)!important;border-radius:12px!important;padding:14px 16px!important;box-shadow:var(--sh)!important;color:var(--ink)!important;font:inherit;min-height:0;height:auto}
+  html.ios.may button.kpi{cursor:pointer}html.ios.may button.kpi:hover{box-shadow:var(--sh-h)!important}
+  html.ios.may .kpi b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+  html.ios.may .kpi small{color:var(--muted);font-size:13px;font-weight:500}
+  html.ios.may .kpi .ki{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;flex:none}
+  html.ios.may .kpi .ki .svi{width:20px;height:20px}
+  html.ios.may .ki-a{background:var(--accent-soft);color:var(--accent)}
+  html.ios.may .ki-g{background:rgba(16,185,129,.13);color:#0E9F6E}
+  html.ios.may .ki-r{background:rgba(229,52,42,.11);color:#E5342A}
+  html.ios.may .ki-y{background:rgba(245,158,11,.15);color:#C27803}
+}
+/* thanh bên trái (màn rộng): các màn ở trên, chọn sổ ở dưới */
+#rail{display:none}
+@media (min-width:1100px){
+  html.ios.may #rail{display:block;position:fixed;left:0;top:0;bottom:0;width:232px;background:var(--side);border-right:1px solid var(--line);z-index:3}
+  html.ios.may body{padding-left:232px}
+  html.ios.may .top,html.ios.may .app>.bar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  html.ios.may .top .brand{position:fixed;left:18px;top:18px;width:196px;z-index:25;flex-wrap:wrap;gap:6px}
+  html.ios.may .top .brand b{font-size:14px}
+  html.ios.may .bar .tabs{position:fixed!important;left:12px;top:92px;width:208px;z-index:25;display:flex!important;flex-direction:column;align-items:stretch;gap:2px;
+    background:transparent!important;border:0!important;padding:0!important;overflow:visible!important;max-width:none!important}
+  html.ios.may .bar .tabs>.ios-ind,html.ios.may .top .space>.ios-ind{display:none!important}
+  html.ios.may .bar .tabs>button{display:flex;justify-content:flex-start;align-items:center;gap:10px;height:40px;min-height:40px;padding:0 12px!important;border-radius:9px!important;font-size:14px!important;font-weight:500;color:var(--muted)!important;background:transparent!important;width:100%}
+  html.ios.may .bar .tabs>button[hidden]{display:none!important}
+  html.ios.may .bar .tabs>button:hover:not(.on){background:var(--ios-fill)!important;color:var(--ink)!important}
+  html.ios.may .bar .tabs>button.on,html.ios.may .bar .tabs:has(>.ios-ind)>button.on{background:var(--side-act)!important;color:var(--side-act-ink)!important;font-weight:600;box-shadow:none!important}
+  html.ios.may .bar .tabs>button.on .ic-fa{color:var(--side-act-ink)}
+  html.ios.may .bar .tabs>button .cbadge,html.ios.may .bar .tabs>button .tbadge{position:static!important;margin-left:auto;transform:none!important}
+  html.ios.may .top .space:not([hidden]){position:fixed;left:12px;bottom:18px;width:208px;z-index:25;display:flex!important;flex-direction:column;gap:2px;background:transparent!important;border:0!important;padding:26px 0 0!important}
+  html.ios.may .top .space::before{content:"Sổ";position:absolute;top:0;left:12px;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  html.ios.may .top .space>button{justify-content:flex-start!important;height:40px;padding:0 12px!important;border-radius:9px!important;font-size:14px!important;width:100%;color:var(--muted)!important}
+  html.ios.may .top .space>button.on{background:var(--side-act)!important;color:var(--side-act-ink)!important;box-shadow:none!important}
+  html.ios.may .top .space>button>*{margin:0!important}
+  html.ios.may .top .space>button{display:flex!important;align-items:center;gap:10px}
+  html.ios.may .kb-fab{left:auto!important;right:24px!important}
+  html.ios.may .app>.bar::before{font-size:22px;font-weight:700;letter-spacing:-.02em;color:var(--ink);margin-right:auto;padding-left:4px}
+  html.ios.may[data-view="board"] .app>.bar::before{content:"Quy trình"}
+  html.ios.may[data-view="team"] .app>.bar::before{content:"Chat chung"}
+  html.ios.may[data-view="mail"] .app>.bar::before{content:"Email"}
+  html.ios.may[data-view="report"] .app>.bar::before{content:"Báo cáo"}
+  html.ios.may[data-view="list"] .app>.bar::before{content:"Danh sách"}
+  html.ios.may[data-view="od"] .app>.bar::before{content:"Quá hạn"}
+  html.ios.may[data-view="archive"] .app>.bar::before{content:"Lưu trữ"}
+}
 </style>
 
 <header class="top">
@@ -2094,6 +2218,7 @@ html.ios[data-theme="dark"] .det-bar{background:rgba(28,28,30,.82)!important;bor
   <button id="btnNew" class="primary" title="Dán ảnh chụp email / Zalo để Claude tạo job" hidden>+ Từ ảnh</button>
 </header>
 
+<div id="rail" aria-hidden="true"></div>
 <div class="app">
   <button id="sideBtn" class="side-btn" aria-haspopup="true" aria-expanded="false" aria-controls="side"></button>
   <aside id="side" aria-label="Nhóm theo FWD / công ty"></aside>
@@ -2633,6 +2758,7 @@ function kanbanCardG(j){
     <span class="t" title="${esc(j.title||"")}">${j.priority==="Gấp"?'<em class="kg-u">GẤP</em> ':""}${esc(j.title||"(chưa có tiêu đề)")}</span>
     ${l2?`<span class="kg-2">${l2}</span>`:""}
     ${warn?`<span class="kg-wr" title="${esc(warn)}">${svi("warn")}${esc(warn)}</span>`:""}
+    <span class="kg-pg" title="Bước ${stIdx(j.status)+1}/${STAGES.length}: ${esc(j.status)}" aria-hidden="true"><i style="width:${Math.max(6,Math.round((stIdx(j.status)+1)/STAGES.length*100))}%"></i></span>
     <span class="ft"><span class="av" style="background:${avColor(who)}" aria-hidden="true">${esc(initials(who))}</span><span class="who" title="${esc([j.fwd,j.company].filter(Boolean).join(" · ")||who)}">${esc(who)}${j.company&&j.company!==who?`<i class="co"> · ${esc(j.company)}</i>`:""}</span></span>
     <span class="kg-3">${asgChip(j,true)}${timeTag(j)}${dn?`<span class="due-l ${dn.cls}" title="Hạn cont gần nhất: ${esc(dn.text)}">${svi("alarm")}${esc(dn.short.replace(/^(Lưu bãi|Trả rỗng|Cut-off) /,(m,a)=>({"Lưu bãi":"LB ","Trả rỗng":"TR ","Cut-off":"CO "})[a]))}</span>`:""}${nx?`<button type="button" class="kn" data-knext="${esc(j.id)}" title="Chuyển sang ${esc(nx)}" aria-label="Chuyển ${esc(j.code)} sang bước ${esc(nx)}">Tiếp ${svi("right")}</button>`:""}</span>
   </div>`}
@@ -2682,7 +2808,13 @@ function renderBoard(el){
       <div class="col-b">${arr.map(kanbanCard).join("")||'<span class="none">Kéo thẻ vào đây</span>'}</div><span class="col-rz" title="Kéo để đổi độ rộng riêng cột này · bấm đúp: về độ rộng chung" aria-hidden="true"></span></div>`;
   }).join("");
   const nf=(S.group!=="__all"?1:0)+(S.svc?1:0);
-  el.innerHTML=`<div class="kb-bar"><button type="button" class="sm kb-fbtn${nf?" on":""}" data-kbf aria-expanded="${!!S.kbF}"><i class="fa fa-filter" aria-hidden="true"></i> Lọc${nf?` (${nf})`:""} ${S.kbF?"▴":"▾"}</button><span class="chips2 kg-sw" role="group" aria-label="Kiểu thẻ"><button type="button" data-kgon="1" class="${S.kgon?"on":""}" aria-pressed="${S.kgon}" title="Thẻ gọn: thấy nhiều lô hơn">Gọn</button><button type="button" data-kgon="0" class="${S.kgon?"":"on"}" aria-pressed="${!S.kgon}" title="Thẻ đủ: hiện mọi nhãn">Đủ</button></span>
+  const tdn=S.loaded?todayData().n:0,dmn=open.filter(j=>{const d=dueNext(j);return d&&d.days<=2}).length;
+  const kpi=`<div class="kpis" role="group" aria-label="Tóm tắt">
+    <div class="kpi"><span class="ki ki-a">${svi("pkg")}</span><span><b>${open.length}</b><small>Lô đang làm</small></span></div>
+    <button type="button" class="kpi" data-kpi="today"><span class="ki ki-g">${svi("okc")}</span><span><b>${tdn}</b><small>Cần làm hôm nay</small></span></button>
+    ${late?`<button type="button" class="kpi" data-kbsum="late" aria-haspopup="true"><span class="ki ki-r">${svi("warn")}</span><span><b>${late}</b><small>Đứng yên / quá hạn</small></span></button>`:`<div class="kpi"><span class="ki ki-r">${svi("warn")}</span><span><b>0</b><small>Đứng yên / quá hạn</small></span></div>`}
+    <button type="button" class="kpi" data-kpi="today"><span class="ki ki-y">${svi("alarm")}</span><span><b>${dmn}</b><small>Sắp hết hạn cont</small></span></button></div>`;
+  el.innerHTML=kpi+`<div class="kb-bar"><button type="button" class="sm kb-fbtn${nf?" on":""}" data-kbf aria-expanded="${!!S.kbF}"><i class="fa fa-filter" aria-hidden="true"></i> Lọc${nf?` (${nf})`:""} ${S.kbF?"▴":"▾"}</button><span class="chips2 kg-sw" role="group" aria-label="Kiểu thẻ"><button type="button" data-kgon="1" class="${S.kgon?"on":""}" aria-pressed="${S.kgon}" title="Thẻ gọn: thấy nhiều lô hơn">Gọn</button><button type="button" data-kgon="0" class="${S.kgon?"":"on"}" aria-pressed="${!S.kgon}" title="Thẻ đủ: hiện mọi nhãn">Đủ</button></span>
     <span class="sum">${open.length} job đang mở${late?` · <button type="button" class="sumlink bad" data-kbsum="late" aria-haspopup="true">${late} đứng yên / quá hạn ▾</button>`:""}${blk?` · <button type="button" class="sumlink" data-kbsum="blk" aria-haspopup="true">${blk} có vướng mắc ▾</button>`:""}</span>
     <div class="kb-f"${S.kbF?"":" hidden"}><select id="kbGroup" aria-label="Lọc theo FWD / công ty"><option value="__all">Tất cả FWD / cty (${S.jobs.length})</option>${groups.map(g=>`<option value="${esc(g)}" ${S.group===g?"selected":""}>${esc(g)}</option>`).join("")}</select>
     <select id="kbSvc" aria-label="Lọc theo loại dịch vụ"><option value="">Mọi dịch vụ</option>${SERVICES.map(s=>`<option value="${s}" ${S.svc===s?"selected":""}>${s} · ${SERVICE_NAME[s]}</option>`).join("")}</select>
@@ -4386,6 +4518,7 @@ function kbSumPop(btn){
   const r=btn.getBoundingClientRect();p.style.top=Math.min(r.bottom+6,innerHeight-80)+"px";p.style.left=Math.max(8,Math.min(r.left,innerWidth-p.offsetWidth-8))+"px";
 }
 document.addEventListener("click",e=>{
+  const kp=e.target.closest("[data-kpi]");if(kp){const t=document.querySelector('.tabs button[data-view="today"]');if(t)t.click();return}
   const b=e.target.closest("[data-kbsum]");if(b){e.preventDefault();const o=document.getElementById("kbsumpop");if(o&&o.dataset.k===b.dataset.kbsum){o.remove();return}kbSumPop(b);document.getElementById("kbsumpop").dataset.k=b.dataset.kbsum;return}
   const i=e.target.closest("[data-ksp]");if(i){document.getElementById("kbsumpop")?.remove();openJob(i.dataset.ksp);return}
   if(e.target.closest("[data-ksp-x]")||(document.getElementById("kbsumpop")&&!e.target.closest("#kbsumpop")))document.getElementById("kbsumpop")?.remove()});
@@ -4987,7 +5120,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-02v";
+const APP_VER="2026-12-02w";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
