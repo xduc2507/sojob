@@ -466,6 +466,9 @@ table.q .num{text-align:right}
 .drop.over{border-color:var(--accent);background:var(--accent-soft)}
 .drop label{color:var(--accent);font-weight:600;cursor:pointer;text-decoration:underline}
 .drop input{display:none}
+.tk-pick{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 10px;width:100%;margin-top:10px;padding:10px 14px!important;text-align:left;border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line))!important;border-radius:10px;background:color-mix(in srgb,var(--accent) 6%,var(--surface))!important;color:var(--ink)!important;cursor:pointer}
+.tk-pick .svi{grid-row:span 2;width:22px;height:22px;color:var(--accent)}.tk-pick .tkp-t{font-weight:600;color:var(--accent)}.tk-pick small{color:var(--muted);font-size:12.5px;line-height:1.35}
+.tk-pick:hover{background:color-mix(in srgb,var(--accent) 11%,var(--surface))!important}
 .kbd{font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--surface)}
 .pthumb{position:relative}
 .pthumb button{position:absolute;top:-6px;right:-6px;border-radius:999px;padding:0 6px;font-size:12px}
@@ -2030,8 +2033,10 @@ html.ios[data-theme="dark"] .det-bar{background:rgba(28,28,30,.82)!important;bor
     <p>Chụp màn hình email hoặc tin Zalo, dán vào đây. Claude đọc ảnh, tách FWD / công ty, chọn loại việc, áp checklist mẫu và thêm các việc riêng của lô.</p>
     <div id="drop" class="drop" tabindex="0">
       Nhấn <span class="kbd">Ctrl</span> + <span class="kbd">V</span> để dán ảnh, kéo thả ảnh vào đây, hoặc
-      <label for="file">chọn ảnh</label><input id="file" type="file" accept="image/*,.xls,.xlsx" multiple>. Thả tệp tờ khai ECUS (ToKhaiHQ7N / 7X) là tạo job ngay.
+      <label for="file">chọn ảnh</label><input id="file" type="file" accept="image/*,.xls,.xlsx" multiple>.
     </div>
+    <button type="button" id="btnTk" class="tk-pick"><span class="tkp-t">Tạo job từ tệp tờ khai ECUS</span><small>Chọn tệp ToKhaiHQ7N / ToKhaiHQ7X (.xlsx, .xls), có thể chọn nhiều tệp: tự đọc số tờ khai, ngày, luồng, mã HQ, MST, công ty, B/L, cont, hàng hoá rồi tạo job. Kéo thả tệp vào khung trên cũng được.</small></button>
+    <input id="tkfile" type="file" accept=".xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden>
     <div id="pthumbs" class="thumbs"></div>
     <textarea id="rawtext" rows="4" placeholder="Hoặc dán nội dung chữ của email / tin nhắn (có thể dùng kèm ảnh)"></textarea>
     <div class="mrow">
@@ -4816,7 +4821,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-02l";
+const APP_VER="2026-12-02m";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
@@ -5188,6 +5193,10 @@ $("#btnClose").addEventListener("click",closeModal);
 M.addEventListener("click",e=>{if(e.target===M)closeModal()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!M.hidden)closeModal()});
 $("#file").addEventListener("change",e=>{addFiles(e.target.files);e.target.value=""});
+$("#btnTk").insertAdjacentHTML("afterbegin",svi("file"));$("#btnTk").addEventListener("click",()=>$("#tkfile").click());
+$("#tkfile").addEventListener("change",e=>{const f=[...e.target.files];e.target.value="";if(!f.length)return;
+  const bad=f.filter(x=>!TK_XL.test(x.name||""));if(bad.length)toast("Bỏ qua tệp không phải Excel tờ khai: "+bad.map(x=>x.name).join(", "));
+  addFiles(f.filter(x=>TK_XL.test(x.name||"")))});
 const drop=$("#drop");
 ["dragenter","dragover"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add("over")}));
 ["dragleave","drop"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove("over")}));
@@ -5605,6 +5614,7 @@ async function tkNewJob(o){
   const F=tkFields(o),step=F.hqCode?"Đã truyền tờ khai":"Đang khai báo";
   const j=await createJob(Object.assign(F,{title:tkTitle(o,F.cont),source:"Tờ khai ECUS",
     type:o.kind==="X"?"Khai HQ xuất":"Khai HQ nhập",hqName:o.hqName,status:step,summary:`Tạo từ tờ khai ${o.file||o.tkNo}${o.hqGuess?` (chưa rõ mã HQ: ${o.hqCodes.join(" / ")}, kiểm tra lại)`:""}`}));
+  if(j.svcPending)setLotField(j,"service","HQ"); // tờ khai = dịch vụ Hải quan: thêm phí HQ, checklist như bấm chọn
   toast(`Đã tạo ${j.code} từ tờ khai ${o.tkNo}${step==="Đang khai báo"?". Chưa rõ mã Hải quan, điền mã HQ để Sổ tự tra tờ khai.":", Sổ sẽ tự tra trạng thái 15 phút/lần."}`)}
 const tkPick=document.createElement("input");tkPick.type="file";tkPick.accept=".xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";tkPick.hidden=true;document.body.appendChild(tkPick);
 tkPick.addEventListener("change",()=>{const f=tkPick.files[0];tkPick.value="";const j=cur();if(f&&j)tkFromFile(j,f)});
