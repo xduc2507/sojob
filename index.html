@@ -2256,7 +2256,8 @@ async function splitPartners(){
 function nextCode(){
   const d=new Date();const p=`${mineOn()?"R":"FDI"}${String(d.getFullYear()).slice(2)}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
   const tag=boss()?"":me().replace(/[^a-z]/g,"").slice(0,2).toUpperCase();
-  const n=(S.all.length?S.all:S.jobs).filter(j=>(j.code||"").startsWith(p+"-"+tag)).length+1;return `${p}-${tag}${pad(n)}`;
+  const re=new RegExp("^"+p+"-"+tag+"(\\d+)$");let n=0;(S.all.length?S.all:S.jobs).forEach(j=>{const m=re.exec(String(j.code||"").toUpperCase());if(m)n=Math.max(n,+m[1])});
+  return `${p}-${tag}${pad(n+1)}`;
 }
 function newId(){try{if(db)return db.collection("jobs").doc().id}catch(e){}return "j"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function tplTasks(type){return team()?[]:(S.tpl[type]||[]).map(t=>({text:t,done:false}))} // nhiều người dùng: đã thay checklist bằng khung Trao đổi
@@ -4851,7 +4852,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-02o";
+const APP_VER="2026-12-02p";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
@@ -5638,10 +5639,10 @@ function ctyNgan(s){return String(s||"").replace(/^\s*(CÔNG TY|CTY|CT)\.?\s+(TN
 function tkTitle(o,cont){const d=String(o.desc||"").replace(/\s+/g," ").trim();let h=d.slice(0,32);if(d.length>32)h=h.replace(/[\s,;.-]+\S*$/,"");h=h.trim();
   return `Khai ${o.kind==="X"?"xuất":"nhập"}${cont?" "+cont:""}${h?" "+h:""} - ${ctyNgan(o.company)||o.mst}`}
 async function tkNewJob(o){
-  const dup=S.all.find(x=>String(x.tkNo||"").slice(0,11)===o.tkNo.slice(0,11));
+  const same=x=>String(x.tkNo||"").replace(/\D/g,"").slice(0,11)===o.tkNo.slice(0,11),dup=S.all.find(x=>inSpace(x)&&same(x))||S.all.find(same);
   if(dup){const v=await ask({title:"Tờ khai này đã có job",text:`Tờ khai ${o.tkNo} đã nằm ở ${dup.code} (${dup.title||""}). Mở job đó để điền thông tin mới?`,ok:"Mở "+dup.code});
-    if(v){openJob(dup.id);setTimeout(()=>tkApply(dup,o),350)}return}
-  const F=tkFields(o),step=F.hqCode?"Đã truyền tờ khai":"Đang khai báo";
+    if(v){await openJobAny(dup.id);if(S.sel===dup.id)setTimeout(()=>tkApply(dup,o),350)}return}
+  const F=tkFields(o),step=F.hqCode&&F.tkDate?"Đã truyền tờ khai":"Đang khai báo"; // thiếu ngày TK thì máy chủ không tra được: chưa chuyển bước
   const j=await createJob(Object.assign(F,{title:tkTitle(o,F.cont),source:"Tờ khai ECUS",
     type:o.kind==="X"?"Khai HQ xuất":"Khai HQ nhập",hqName:o.hqName,status:step,summary:`Tạo từ tờ khai ${o.file||o.tkNo}${o.hqGuess?` (chưa rõ mã HQ: ${o.hqCodes.join(" / ")}, kiểm tra lại)`:""}`}));
   if(j.svcPending)setLotField(j,"service","HQ"); // tờ khai = dịch vụ Hải quan: thêm phí HQ, checklist như bấm chọn
