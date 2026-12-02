@@ -4801,7 +4801,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-02i";
+const APP_VER="2026-12-02j";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
@@ -5549,7 +5549,7 @@ function tkFields(o){const nc=+o.contN||0;
   return {tkNo:o.tkNo,tkDate:o.tkDate,lane:o.lane,hqCode:o.hqCode,mst:o.mst,company:o.company,bl:o.bl,cont:nc?nc+" cont":"",
     cargo:[o.desc+(o.lines>1?` (+${o.lines-1} dòng)`:""),o.pkg,o.gross].filter(Boolean).join(" · ")}}
 const TK_LAB={tkNo:"Số tờ khai",tkDate:"Ngày tờ khai",lane:"Luồng",hqCode:"Mã Hải quan",mst:"MST",company:"Công ty / chủ hàng",bl:"Số B/L",cont:"Cont",cargo:"Hàng hoá"};
-const TK_HARD=["tkNo","tkDate","lane","hqCode","mst"]; // lấy theo tờ khai (số liệu đã truyền); các ô khác chỉ điền khi đang trống
+const TK_HARD=["tkNo","tkDate","lane","hqCode","mst","bl"]; // lấy theo tờ khai (số liệu đã truyền); các ô khác chỉ điền khi đang trống
 /* hỏi rồi điền vào job có sẵn */
 async function tkApply(j,o){if(!canEdit()){viewWarn();return}
   const F=tkFields(o),rows=[];
