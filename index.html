@@ -2619,8 +2619,7 @@ S.kgon=(()=>{try{return localStorage.getItem(KG_LS)!=="0"}catch(e){return true}}
 function kanbanCardG(j){
   const svc=svcOf(j),ll=lateLine(j),dn=dueNext(j),late=isLate(j),nx=canEdit()?nextStage(j):null,who=groupKey(j);
   const ln=j.lane==="Xanh"?"g":j.lane==="Vàng"?"y":j.lane==="Đỏ"?"r":"0";
-  const tk=String(j.tkNo||"").replace(/\D/g,"");
-  const l2=[`<b class="sv sv-${svc==="HQ"?"hq":svc==="VC"?"vc":"both"}">${svcTag(j)}</b>`,tk?`<span class="mono" title="Số tờ khai ${esc(j.tkNo)}">TK …${esc(tk.slice(-4))}</span>`:"",j.cont?`<span title="${isTruck(j)?"Xe / tải trọng":"Số cont"}">${esc(j.cont)}</span>`:"",
+  const l2=[`<b class="sv sv-${svc==="HQ"?"hq":svc==="VC"?"vc":"both"}">${svcTag(j)}</b>`,j.tkNo?`<span class="mono" title="Số tờ khai">TK ${esc(j.tkNo)}</span>`:"",j.cont?`<span title="${isTruck(j)?"Xe / tải trọng":"Số cont"}">${esc(j.cont)}</span>`:"",
     j.lane?`<span class="kg-ln ln-${ln}" title="Luồng ${esc(j.lane)}">● ${esc(j.lane.toLowerCase())}</span>`:"",mvMissing(j)?'<span class="kg-w" title="Tờ khai đã thông quan, chưa lấy mã vạch">chưa MV</span>':""].filter(Boolean).join('<i class="kg-dot">·</i>');
   const warn=j.returnNote&&isOpen(j.status)?"↩ "+j.returnNote:j.blocker&&isOpen(j.status)?j.blocker:ll&&!ll.cls?"Trễ, chưa ghi lý do":"";
   return `<div class="kc kg ln-${ln}${late?" late":""}${S.sel===j.id?" on":""}${S.bulkOn&&S.bulk.has(j.id)?" bsel":""}" draggable="true" data-drag="${j.id}" data-open="${j.id}" data-peek="${j.id}">${cbadge(j,"corner")}
@@ -2628,7 +2627,8 @@ function kanbanCardG(j){
     <span class="t" title="${esc(j.title||"")}">${j.priority==="Gấp"?'<em class="kg-u">GẤP</em> ':""}${esc(j.title||"(chưa có tiêu đề)")}</span>
     ${l2?`<span class="kg-2">${l2}</span>`:""}
     ${warn?`<span class="kg-wr" title="${esc(warn)}">${svi("warn")}${esc(warn)}</span>`:""}
-    <span class="kg-3"><span class="av" style="background:${avColor(who)}" aria-hidden="true">${esc(initials(who))}</span><span class="kg-who" title="${esc([j.fwd,j.company].filter(Boolean).join(" · ")||who)}">${esc(who)}</span>${timeTag(j)}${dn?`<span class="due-l ${dn.cls}" title="Hạn cont gần nhất: ${esc(dn.text)}">${svi("alarm")}${esc(dn.short.replace(/^(Lưu bãi|Trả rỗng|Cut-off) /,(m,a)=>({"Lưu bãi":"LB ","Trả rỗng":"TR ","Cut-off":"CO "})[a]))}</span>`:""}${nx?`<button type="button" class="kn" data-knext="${esc(j.id)}" title="Chuyển sang ${esc(nx)}" aria-label="Chuyển ${esc(j.code)} sang bước ${esc(nx)}">Tiếp ${svi("right")}</button>`:""}</span>
+    <span class="ft"><span class="av" style="background:${avColor(who)}" aria-hidden="true">${esc(initials(who))}</span><span class="who" title="${esc([j.fwd,j.company].filter(Boolean).join(" · ")||who)}">${esc(who)}${j.company&&j.company!==who?`<i class="co"> · ${esc(j.company)}</i>`:""}</span></span>
+    <span class="kg-3">${asgChip(j,true)}${timeTag(j)}${dn?`<span class="due-l ${dn.cls}" title="Hạn cont gần nhất: ${esc(dn.text)}">${svi("alarm")}${esc(dn.short.replace(/^(Lưu bãi|Trả rỗng|Cut-off) /,(m,a)=>({"Lưu bãi":"LB ","Trả rỗng":"TR ","Cut-off":"CO "})[a]))}</span>`:""}${nx?`<button type="button" class="kn" data-knext="${esc(j.id)}" title="Chuyển sang ${esc(nx)}" aria-label="Chuyển ${esc(j.code)} sang bước ${esc(nx)}">Tiếp ${svi("right")}</button>`:""}</span>
   </div>`}
 function kanbanCard(j){
   if(S.kgon&&j.status!==DONE)return kanbanCardG(j);
@@ -4981,7 +4981,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-02s";
+const APP_VER="2026-12-02t";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
