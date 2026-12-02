@@ -1276,8 +1276,17 @@ table.q td input::placeholder{color:#b3b8c0;font-weight:400}
 #detail .lot .lg .fld input:focus,#detail .lot .lg .fld select:focus{background:var(--ios-fill,rgba(118,118,128,.12))!important;text-align:left;text-align-last:left;padding:8px 10px!important;outline:none}
 #detail .lot .lg .fld.has-cp input{padding-right:36px!important}
 #detail .lot .lg-hb{display:flex;align-items:center;gap:8px}#detail .lot .lg-hb button{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500}
-#detail .lot .lg.cg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line)}
-#detail .lot .lg.cg>*{background:var(--surface)}
+#detail .lot .lg.cg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-right:0;border-bottom:0}
+#detail .lot .lg.cg>*{background:var(--surface);box-shadow:inset -1px 0 0 var(--line),inset 0 -1px 0 var(--line)}
+#detail .lot .lg.cg .seg{display:flex;flex-direction:column;gap:3px;padding:6px 10px!important}#detail .lot .lg.cg .seg>span{font-size:12px;color:var(--muted);font-weight:500}
+#detail .lot .lg.cg .seg .chips2 button{min-height:28px!important;padding:2px 10px;font-size:13.5px}
+#detail .lot .lg.cg .w2{grid-column:span 2}
+#detail .lot .tk-card .tkc-h{gap:6px}#detail .lot .tk-card .tkc-st{margin-left:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#detail .lot .tk-card .tkc-when{font-size:12px;color:var(--muted)}
+#detail .lot .tk-card .tkc-tools{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+#detail .lot .tk-card .tkc-tools button{min-height:30px!important;padding:4px 9px!important;font-size:13px!important}
+#detail .lot .tk-card>.lg{margin-top:10px}
+#detail .lot .tk-card .mvframe{margin-top:10px}
 #detail .lot .lg.cg.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
 #detail .lot .lg.cg .fld{flex-direction:column!important;align-items:stretch!important;gap:0;padding:6px 10px 4px!important;min-height:0;border-bottom:0}
 #detail .lot .lg.cg .fld.full{grid-column:1/-1}
@@ -1286,7 +1295,7 @@ table.q td input::placeholder{color:#b3b8c0;font-weight:400}
 #detail .lot .lg.cg .fld input:focus,#detail .lot .lg.cg .fld select:focus{padding:2px 6px!important}
 #detail .lot .lg.cg .fld.has-cp input{padding-right:30px!important}
 #detail .lot .lg.cg .cpb{top:auto;bottom:3px;transform:none;right:2px}
-@media (max-width:560px){#detail .lot .lg.cg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){#detail .lot .lg.cg{grid-template-columns:repeat(2,minmax(0,1fr))}#detail .lot .lg.cg .w2,#detail .lot .lg.cg .w2m{grid-column:1/-1}#detail .lot .tk-card .tkc-tools{margin-left:0;justify-content:flex-start}}
 #detail .lot .lg .lanesel.ln-y{color:#B07800!important}#detail .lot .lg .lanesel.ln-r{color:#D63A30!important}#detail .lot .lg .lanesel.ln-g{color:#1E8E3E!important}
 #detail .lot .lg-act{display:flex;justify-content:flex-end;padding:4px 8px;border-top:.5px solid var(--line)}
 .cpb{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;min-height:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#007AFF!important;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer}
@@ -3632,26 +3641,21 @@ function lotSec(j){
     <div class="svcpick"><button data-set="service" data-v="HQ"><span class="ics">${svi("hq")}</span>Hải quan</button><button data-set="service" data-v="VC"><span class="ics">${svi("vc")}</span>Vận chuyển</button><button data-set="service" data-v="HQ+VC"><span class="ics">${svi("hq")}${svi("vc")}</span>Hải quan + Vận chuyển</button></div>
     ${more}</div>`;
   const sv=svcOf(j),hq=sv!=="VC",vc=sv!=="HQ",truck=isTruck(j);
-  const svcRow=`<div class="row1"><b>Dịch vụ</b>${chips2("service",SERVICES,sv,SVC_LB)}</div>`;
+  const svcRow=`<div class="row1"><b>Dịch vụ</b>${chips2("service",SERVICES,sv,[svi("hq")+"Hải quan",svi("vc")+"Vận chuyển",`<span class="svi2">${svi("hq")}${svi("vc")}</span>Cả hai`])}</div>`;
   const hangRow=`<div class="row1"><b>Hàng</b>${chips2("type",["Khai HQ nhập","Khai HQ xuất"],j.type==="Khai HQ xuất"?"Khai HQ xuất":j.type==="Khai HQ nhập"?"Khai HQ nhập":"",[svi("imp")+"Nhập khẩu",svi("exp")+"Xuất khẩu"])}</div>`;
-  const hqBlk=`${vc?`<div class="sub">Hải quan</div>`:""}
+  const hqBlk=`
     ${OPT_OPEN===j.id&&["Khai HQ nhập","Khai HQ xuất"].includes(j.type)?`<div class="row1"><b>Tuỳ chọn</b><div class="chips2 chk" role="group">${CHECKS.map(([k,l,ic,fee])=>{const on=(j.checks||[]).includes(k);return `<button type="button" class="${on?"on":""}" title="${fee.slice(4)}" data-set="chk" data-v="${k}" aria-pressed="${on}">${on?svi("ok"):svi(ic)}${l}</button>`}).join("")}${j.type==="Khai HQ xuất"||j.coNeed==="Có"?`<button type="button" class="${j.coNeed==="Có"?"on":""}" title="Xin C/O" data-set="coNeed" data-v="Có" aria-pressed="${j.coNeed==="Có"}">${j.coNeed==="Có"?svi("ok"):svi("co")}C/O</button>`:""}</div></div>`:""}
     ${tkCard(j)}
-    <div class="lg-h lg-hb"><span>Khách hàng & tờ khai</span><button type="button" class="ghost sm" data-act="mstFind" title="Lấy tên, địa chỉ đầy đủ theo đăng ký thuế (dùng khi ra debit)">${svi("search")}Tra MST</button></div>
-    <div class="lg cg">${LC("mst","MST",j.mst,"10 hoặc 13 số")}${LC("tkNo","Số tờ khai",j.tkNo,"12 số")}${LF("tkDate","Ngày tờ khai",j.tkDate,"","","date")}
-      <label class="fld"><span>Luồng</span><select id="f-lane" data-f="lane" class="lanesel ln-${{Xanh:"g",Vàng:"y",Đỏ:"r"}[j.lane]||"0"}"><option value="">Chọn</option>${["Xanh","Vàng","Đỏ"].map(v=>`<option value="${v}"${j.lane===v?" selected":""}>Luồng ${v.toLowerCase()}</option>`).join("")}</select></label>${LF("hqCode","Mã HQ",j.hqCode,"VD: 02CI")}${LF("hqOfficer","Cán bộ HQ",j.hqOfficer,"Tên cán bộ")}</div>
     ${mstInfo(j)}
-    <div class="lg-h">Vận đơn & hàng</div><div class="lg cg c2">${j.type==="Khai HQ xuất"?LC("bl","Số booking",j.bl,"VD: BKG2411087"):LC("bl","Số B/L",j.bl,"VD: HPH123456789")}${LC("cont",truck?"Số xe / tải trọng":"Số cont",j.cont,truck?"VD: 1 xe 8 tấn":"VD: 2x40HC TGHU1234567")}${LF("cargo","Hàng hoá",j.cargo,"VD: Máy móc, 25 kiện","full")}</div>
     ${j.coNeed==="Có"?`<div class="sub">Xin C/O</div><div class="row1"><b>Form</b>${chips2("coForm",CO_FORMS,j.coForm||"")}</div>
     <div class="g2">${LF("coNo","Số C/O",j.coNo,"Số trên C/O")}${LF("coDate","Ngày cấp C/O",j.coDate,"","","date")}</div>
     <div class="row1"><b>Tình trạng</b>${chips2("coStatus",["Đang làm hồ sơ","Đã nộp","Đã cấp"],j.coStatus||"")}</div>`:""}`;
   const vcBlk=`${hq?`<div class="sub">Vận chuyển</div>`:""}
-    <div class="row1"><b>Loại xe</b>${chips2("vehicle",VEHICLES,j.vehicle||"Xe cont")}${LF("carrier","Nhà xe",j.carrier,"VD: Tân Cảng","inl")}</div>
-    <div class="g2">${hq?"":LF("cont",truck?"Số xe / tải trọng":"Số cont",j.cont,truck?"VD: 1 xe 8 tấn":"VD: 2x40HC")}
-      ${LF("pol","Nơi đi (lấy hàng)",j.pol,"VD: Cảng Tiên Sa")}${LF("pod","Nơi đến (giao hàng)",j.pod,"VD: KCN Hoà Khánh")}
-      ${LF("truck","Biển số xe",j.truck,"VD: 51C-123.45")}
-      ${truck?LF("cbm","Số khối (m³)",j.cbm,"VD: 12,5"):LF("yard","Bãi hạ cont",j.yard,"VD: Phước Long")}</div>
-    ${truck?"":`<div class="row1"><b>Hoàn cược</b>${chips2("deposit",["Chưa hoàn","Đã hoàn","Không có cược"],j.deposit||"",["Chưa hoàn","Đã hoàn","Không cược"])}</div>`}`;
+    <div class="lg cg">
+      <div class="fld seg"><span>Loại xe</span>${chips2("vehicle",VEHICLES,j.vehicle||"Xe cont")}</div>${LF("carrier","Nhà xe",j.carrier,"VD: Tân Cảng")}${LF("truck","Biển số xe",j.truck,"VD: 51C-123.45")}
+      ${hq?"":LC("cont",truck?"Số xe / tải trọng":"Số cont",j.cont,truck?"VD: 1 xe 8 tấn":"VD: 2x40HC")}${LF("pol","Nơi lấy hàng",j.pol,"VD: Cảng Tiên Sa")}${LF("pod","Nơi giao hàng",j.pod,"VD: KCN Hoà Khánh")}
+      ${truck?LF("cbm","Số khối (m³)",j.cbm,"VD: 12,5"):LF("yard","Bãi hạ cont",j.yard,"VD: Phước Long")}
+      ${truck?"":`<div class="fld seg w2"><span>Hoàn cược</span>${chips2("deposit",["Chưa hoàn","Đã hoàn","Không có cược"],j.deposit||"",["Chưa hoàn","Đã hoàn","Không cược"])}</div>`}</div>`;
   const mineBlk=spaceOn()&&isMine(j)?`<div class="sub">Việc riêng · thu chi</div>
     <div class="row1"><b>Thực hiện</b>${chips2("doer",["R","Tuấn","CHUNG THÁNG"],j.doer||"",["Tự trình (R)","Tuấn · 50k/tk","Chung tháng"])}</div>
     <div class="g2">${LF("qty","Số lượng (cont / kiện)",j.qty,"VD: 2")}${LF("debitAmount","Thu (đ)",num(j.debitAmount)?fmt(j.debitAmount,"VND"):"","VD: 500.000")}${LF("cost","Chi (đ)",j.cost?fmt(j.cost,"VND"):"","VD: 300.000")}</div>
@@ -4812,7 +4816,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-02k";
+const APP_VER="2026-12-02l";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
@@ -5615,12 +5619,16 @@ function hqText(j){const mst=String(j.mst||"").trim(),m=mst.replace(/[^\d-]/g,""
   const d=String(j.tkDate||""),nd=/^\d{4}-\d{2}-\d{2}$/.test(d)?d.slice(8,10)+"/"+d.slice(5,7)+"/"+d.slice(0,4):d;
   const L=[["Ngày tờ khai",nd],["Tên công ty",ten],["Mã số thuế",mst],["Số tờ khai",String(j.tkNo||"").trim()],["Cán bộ Hải quan",String(j.hqOfficer||"").trim()]];
   return {text:L.map(([k,v])=>k+": "+v).join(String.fromCharCode(10)),thieu:L.filter(([,v])=>!v).map(([k])=>k.toLowerCase())}}
-function tkCard(j){const c=j.tkCheck,tk=String(j.tkNo||"").trim(),ln=(c&&c.ok&&c.lane)||j.lane||"";
-  const st=c?c.ok?`<span class="tkc-st ${RE_TQ.test(c.status||"")?"ok":""}">${esc(c.status||"Có mã vạch")}</span>`:`<span class="tkc-st bad">${esc(c.msg||"Chưa có kết quả")}</span>`:`<span class="tkc-st muted">Chưa kiểm tra</span>`;
-  return `<div class="tk-card"><div class="tkc-h"><span class="tkc-l">Tờ khai</span>${tk?`<b class="mono">${esc(tk)}</b><button type="button" class="cpb inl" data-copyf="tkNo" aria-label="Chép số tờ khai" title="Chép">${svi("copy")}</button>`:`<span class="muted">chưa có số</span>`}
-    ${ln?`<span class="tkc-ln ln-${ln==="Xanh"?"g":ln==="Vàng"?"y":"r"}"><i></i>Luồng ${esc(ln.toLowerCase())}</span>`:""}${st}</div>
-    ${tkCheckRow(j)}${mvRow(j)}${tkTimeline(j)}
-    <div class="tkc-f">${canEdit()?`<button type="button" class="ghost sm" data-act="tkFile" title="Chọn (hoặc kéo thả vào thẻ này) tệp ToKhaiHQ7N / ToKhaiHQ7X của ECUS: tự điền số tờ khai, ngày, luồng, mã HQ, MST, B/L">${svi("file")}Đọc tờ khai ECUS</button>`:""}<button type="button" class="ghost sm" data-act="copyHq" title="Chép ngày tờ khai, tên công ty, MST, số tờ khai, cán bộ Hải quan để gửi Hải quan">${svi("copy")}Copy gửi Hải quan</button></div></div>`}
+function tkCard(j){const c=j.tkCheck,busy=TK_BUSY===j.id,truck=isTruck(j),xk=j.type==="Khai HQ xuất";
+  const st=c?c.ok?`<span class="tkc-st ${RE_TQ.test(c.status||"")?"ok":""}">${esc(c.status||"Có mã vạch")}</span>`:`<span class="tkc-st bad" title="${esc(c.msg||"")}">${esc(c.msg||"Chưa có kết quả")}</span>`:"";
+  const when=c?`Tra lúc ${new Date(c.at).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"})}${c.tkNo&&c.tkNo!==j.tkNo?" · TK "+c.tkNo:""}`:"";
+  const lane=`<label class="fld"><span>Luồng</span><select id="f-lane" data-f="lane" class="lanesel ln-${{Xanh:"g",Vàng:"y",Đỏ:"r"}[j.lane]||"0"}"><option value="">Chọn</option>${["Xanh","Vàng","Đỏ"].map(v=>`<option value="${v}"${j.lane===v?" selected":""}>Luồng ${v.toLowerCase()}</option>`).join("")}</select></label>`;
+  return `<div class="tk-card"><div class="tkc-h"><span class="tkc-l">Tờ khai</span>${st}${when?`<small class="tkc-when">${esc(when)}</small>`:""}
+    <span class="tkc-tools"><button type="button" class="ghost sm" data-tkcheck="${esc(j.id)}"${busy?" disabled":""} title="Tra trạng thái tờ khai trên hệ thống Hải quan. Tờ khai đã sửa thì ghi số TK bản sửa mới nhất (số cuối 0, 1, 2…).">${busy?svi("load","spin")+"Đang tra…":svi("search")+"Kiểm tra"}</button>${c&&c.ok&&c.url?`<button type="button" class="primary sm" data-mvopen="${esc(j.id)}">${MV_OPEN===j.id?ic("close")+"Đóng MV":ic("barcode")+"Lấy MV"}</button>`:""}${canEdit()?`<button type="button" class="ghost sm" data-act="tkFile" title="Chọn (hoặc kéo thả vào thẻ này) tệp ToKhaiHQ7N / ToKhaiHQ7X của ECUS: tự điền số tờ khai, ngày, luồng, mã HQ, MST, B/L">${svi("file")}ECUS</button>`:""}<button type="button" class="ghost sm" data-act="copyHq" title="Chép ngày tờ khai, tên công ty, MST, số tờ khai, cán bộ Hải quan để gửi Hải quan">${svi("copy")}Gửi HQ</button><button type="button" class="ghost sm" data-act="mstFind" title="Lấy tên, địa chỉ đầy đủ theo đăng ký thuế (dùng khi ra debit)">${svi("search")}Tra MST</button></span></div>
+    <div class="lg cg">${LC("mst","MST",j.mst,"10 hoặc 13 số")}${LC("tkNo","Số tờ khai",j.tkNo,"12 số")}${LF("tkDate","Ngày tờ khai",j.tkDate,"","","date")}
+      ${lane}${LF("hqCode","Mã HQ",j.hqCode,"VD: 02CI")}${LF("hqOfficer","Cán bộ HQ",j.hqOfficer,"Tên cán bộ")}
+      ${xk?LC("bl","Số booking",j.bl,"VD: BKG2411087"):LC("bl","Số B/L",j.bl,"VD: HPH123456789")}${LC("cont",truck?"Số xe / tải trọng":"Số cont",j.cont,truck?"VD: 1 xe 8 tấn":"VD: 2x40HC TGHU1234567")}${LF("cargo","Hàng hoá",j.cargo,"VD: Máy móc, 25 kiện","w2m")}</div>
+    ${MV_OPEN===j.id&&c&&c.url?`<div class="mvframe"><iframe src="${esc(c.url)}" title="Bản kê mã vạch"></iframe></div>`:""}${mvRow(j)}${tkTimeline(j)}</div>`}
 function tkCheckRow(j){const c=j.tkCheck,busy=TK_BUSY===j.id;
   const line=!c?"":c.ok?`<span class="tkst ok">${/thông quan/i.test(c.status)?svi("okc"):svi("pkg")}<b>${esc(c.status||"Đã có mã vạch")}</b>${c.lane?` · ${c.lane==="Xanh"?'<i class="ldot g"></i>':c.lane==="Vàng"?'<i class="ldot y"></i>':c.lane==="Đỏ"?'<i class="ldot r"></i>':""}Luồng ${esc(c.lane)}`:""}${c.kind?` · ${esc(c.kind)}`:""}</span>`
     :`<span class="tkst bad">${/chưa được cấp phép/i.test(c.msg||"")?svi("hour"):svi("xc")}${esc(c.msg||"Chưa có kết quả")}</span>`;
