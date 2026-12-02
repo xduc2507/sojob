@@ -1266,6 +1266,11 @@ table.q td input::placeholder{color:#b3b8c0;font-weight:400}
 .ds-note{margin:0;font-size:12.5px}
 .kc.kc-done{opacity:.85}.kc.kc-done .t{font-weight:500}
 .kc .kd-l{display:block;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+/* mã vạch */
+.mv-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 0;padding:9px 12px;border-radius:12px;font-size:14px;border:1px solid var(--line)}
+.mv-row>span{flex:1;min-width:180px}.mv-row>.svi{width:16px;height:16px;flex:none}.mv-row small{color:var(--muted)}
+.mv-row.need{background:color-mix(in srgb,#FF9F0A 13%,var(--surface));border-color:color-mix(in srgb,#FF9F0A 35%,var(--line))}.mv-row.need>.svi{color:#C77700}
+.mv-row.ok{background:var(--surface)}.mv-row.ok>.svi{color:#1E8E3E}.mv-row a{color:#007AFF;font-weight:600}
 /* tờ khai: gợi ý chuyển bước + dòng thời gian */
 .tk-sug{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 0;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,#34C759 13%,var(--surface));border:1px solid color-mix(in srgb,#34C759 30%,var(--line));font-size:14px}
 .tk-sug>span{flex:1;min-width:180px}.tk-sug>.svi{width:16px;height:16px;color:#1E8E3E;flex:none}
@@ -2410,7 +2415,7 @@ function doneSumHtml(j){
   const doneAt=j.stageAt?new Date(j.stageAt).toLocaleDateString("vi-VN",{day:"2-digit",month:"2-digit",year:"numeric"}):"";
   const money=num(j.debitAmount)?`${fmt(j.debitAmount,j.debitCurrency)} ${esc(j.debitCurrency||"VND")}`:"";
   const R=[["Khách hàng",j.company],["FWD / đại lý",j.fwd],["Dịch vụ",[svcTag(j),j.type].filter(Boolean).join(" · ")],["Số B/L",j.bl],["Số tờ khai",[j.tkNo,j.tkDate?"ngày "+(String(j.tkDate).includes("-")?dmy(j.tkDate):j.tkDate):""].filter(Boolean).join(" · ")],
-    ["Cont / xe",j.cont],["Hàng hoá",j.cargo],["MST",j.mst],["Debit",money?money+(j.debitDate?" · gửi "+dmy(j.debitDate):""):""],
+    ["Cont / xe",j.cont],["Hàng hoá",j.cargo],["MST",j.mst],["Mã vạch",j.mvAt?"Đã lấy "+tkT(j.mvAt):""],["Debit",money?money+(j.debitDate?" · gửi "+dmy(j.debitDate):""):""],
     ["Thu tiền",j.paidDate?"Đã thu "+dmy(j.paidDate):money?`<b class="bad">Chưa thu</b>`:""]].filter(r=>r[1]);
   return `<div class="d dsum"><div class="d-head">
     <div class="l1"><button class="back" data-act="close">← ${back}</button></div>
@@ -2432,7 +2437,7 @@ function kanbanCard(j){
   const tags=[odState(j)==="none"?'<span class="odm">Thiếu lý do</span>':"",`<span class="sv sv-${svc==="HQ"?"hq":svc==="VC"?"vc":"both"}">${svcTag(j)}</span>`,j.priority==="Gấp"?'<span class="u">GẤP</span>':"",
     j.bl?`<span title="Số B/L">${esc(j.bl)}</span>`:"",hasVC(j)&&isTruck(j)?'<span>Xe tải</span>':"",hasVC(j)&&isTruck(j)&&j.cbm?`<span title="Số khối">${esc(j.cbm)} m³</span>`:"",hasVC(j)&&!isTruck(j)&&j.yard?`<span title="Bãi hạ cont">Hạ: ${esc(j.yard)}</span>`:"",j.cont?`<span title="${isTruck(j)?"Xe / tải trọng":"Số cont"}">${esc(j.cont)}</span>`:"",
     j.lane?`<span class="ln ln-${j.lane==="Xanh"?"g":j.lane==="Vàng"?"y":"r"}">Luồng ${esc(j.lane)}</span>`:"",
-    depositPending(j)?'<span class="w">Chưa hoàn cược</span>':"",j.coNeed==="Có"&&j.coStatus!=="Đã cấp"&&isOpen(j.status)?`<span class="w" title="C/O form ${esc(j.coForm||"?")}">C/O ${esc(j.coStatus||"chưa xin")}</span>`:"",
+    depositPending(j)?'<span class="w">Chưa hoàn cược</span>':"",mvMissing(j)?'<span class="w" title="Tờ khai đã thông quan, chưa lấy mã vạch">Chưa lấy MV</span>':"",j.coNeed==="Có"&&j.coStatus!=="Đã cấp"&&isOpen(j.status)?`<span class="w" title="C/O form ${esc(j.coForm||"?")}">C/O ${esc(j.coStatus||"chưa xin")}</span>`:"",
     num(j.debitAmount)&&stIdx(j.status)>=stIdx("Bảng kê / debit")?`<span class="mono">${fmt(j.debitAmount,j.debitCurrency)} ${esc(j.debitCurrency||"VND")}</span>`:"",j.example?'<span>VÍ DỤ</span>':"",`<span class="cd" title="${esc(cDateFull(j))}">${cDate(j)}</span>`].join("");
   return `<div class="kc${S.sel===j.id?" on":""}${S.bulkOn&&S.bulk.has(j.id)?" bsel":""}${isLate(j)?" over":""}${j.priority==="Gấp"?" urg":""}" draggable="true" data-drag="${j.id}" data-open="${j.id}">${cbadge(j,"corner")}
     <button class="mn" data-kmenu="${j.id}" aria-label="Thao tác với job ${esc(j.code)}">⋯</button>
@@ -3362,6 +3367,7 @@ D.addEventListener("click",e=>{
   const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
   if(a==="close"){detClose(false);return}
   if(a==="remind"){remAdd(j);return}
+  if(a==="mvDone"||a==="mvUndo"){if(!canEdit()){viewWarn();return}mvMark(j,a==="mvDone");toast(a==="mvDone"?`${j.code}: đã lấy mã vạch.`:"Đã bỏ đánh dấu mã vạch.");renderAll(true);return}
   if(a==="remDel"){remDel(j,b.dataset.rid);return}
   if(a==="aiChatSum"){aiChatSum(cur());return}
   if(a==="mailJob"){mailForJob(cur());return}
@@ -3580,7 +3586,7 @@ function lotSec(j){
       ${j.type==="Khai HQ xuất"?LF("bl","Số booking",j.bl,"VD: BKG2411087"):LF("bl","Số B/L",j.bl,"VD: HPH123456789")}${LF("cont",truck?"Số xe / tải trọng":"Số cont",j.cont,truck?"VD: 1 xe 8 tấn":"VD: 2x40HC TGHU1234567")}</div>
     ${mstInfo(j)}
     <div class="g2">${LF("cargo","Hàng hoá / số lượng",j.cargo,"VD: Máy móc, 25 kiện","full")}</div>
-    ${tkCheckRow(j)}${tkTimeline(j)}
+    ${tkCheckRow(j)}${mvRow(j)}${tkTimeline(j)}
     ${j.coNeed==="Có"?`<div class="sub">Xin C/O</div><div class="row1"><b>Form</b>${chips2("coForm",CO_FORMS,j.coForm||"")}</div>
     <div class="g2">${LF("coNo","Số C/O",j.coNo,"Số trên C/O")}${LF("coDate","Ngày cấp C/O",j.coDate,"","","date")}</div>
     <div class="row1"><b>Tình trạng</b>${chips2("coStatus",["Đang làm hồ sơ","Đã nộp","Đã cấp"],j.coStatus||"")}</div>`:""}`;
@@ -3766,16 +3772,21 @@ async function chatSend(j){
   catch(e){toast("Chưa gửi được: "+(e?.message||e?.code));S.chat[j.id]=S.chat[j.id].filter(m=>m.id!=="tmp"+msg.at);chatPaint(j.id);t.value=text;return}
   j.chatAt=msg.at;j.chatBy=me();j.chatByName=msg.byName;j.chatLast=text.slice(0,80);j.chatN=(j.chatN||0)+1;queueSave(j,true);chatMarkSeen(j);pushPing(j);teamMirror(j,msg);
 }
-const chatToasted=new Map();
+/* tin đã hiện ô báo: nhớ trên máy (không chỉ trong lần mở này) để mở lại app không báo lại tin cũ; chấm chưa đọc vẫn giữ tới khi mở job */
+const chatToasted=new Map();let chatToastedLd=false;
+const chatToastKey=()=>"sojob.toasted."+(me()||"x");
+function chatToastLoad(){if(chatToastedLd||!me())return;chatToastedLd=true;try{const o=JSON.parse(localStorage.getItem(chatToastKey())||"{}");for(const k in o)chatToasted.set(k,o[k])}catch(e){}}
+function chatToastSave(){try{const E=[...chatToasted.entries()].sort((a,b)=>(b[1]||0)-(a[1]||0)).slice(0,400);localStorage.setItem(chatToastKey(),JSON.stringify(Object.fromEntries(E)))}catch(e){}}
 const chatMuted=j=>false; // thông báo luôn bật, không cho tắt
 const chatPool=()=>S.all.filter(j=>!(boss()&&isMine(j))); // Việc riêng không báo
 function chatNotify(){
   if(!team()||!S.loaded)return;
   openFromUrl();
   if(!chatSeen){chatSeen={};S.all.forEach(j=>{if(j.chatAt)chatSeen[j.id]=j.chatAt});chatSeenSave();return}
+  chatToastLoad();
   const fresh=chatPool().filter(j=>chatNew(j)&&j.id!==cur()?.id&&!chatMuted(j)&&chatToasted.get(j.id)!==j.chatAt);
   fresh.forEach(j=>chatToasted.set(j.id,j.chatAt));
-  if(!fresh.length)return;
+  if(!fresh.length)return;chatToastSave();
   fresh.slice(0,3).forEach(chatPop);
   if(fresh.length>3)toast(`💬 Còn ${fresh.length-3} job khác có tin nhắn mới.`);
   if(document.hidden&&!PUSH_ON&&window.Notification&&Notification.permission==="granted")
@@ -4043,6 +4054,7 @@ function todayData(){
   const tqDone=j=>(HQWAIT.includes(j.status)||j.status==="Đang khai báo")&&j.tkCheck&&j.tkCheck.ok&&RE_TQ.test(j.tkCheck.status||"");
   const G=[
     {k:"tq",ic:svi("okc"),t:"Đã thông quan, chờ chuyển bước",d:"Lấy mã vạch, điều xe hoặc làm bảng kê",js:pool.filter(tqDone),cls:"ok"},
+    {k:"mv",ic:svi("pkg"),t:"Thông quan, chưa lấy mã vạch",d:"Lấy mã vạch rồi bấm “Đã lấy mã vạch” trong phiếu",js:pool.filter(j=>mvMissing(j)&&!tqDone(j)),cls:"warn"},
     {k:"od",ic:svi("warn"),t:"Quá hạn",d:"Ghi lý do hoặc gia hạn",js:pool.filter(j=>isOverdue(j)),cls:"bad"},
     {k:"due",ic:svi("alarm"),t:"Đến hạn hôm nay",d:"",js:pool.filter(j=>j.deadline===T)},
     {k:"st",ic:svi("hour"),t:"Đứng yên quá lâu",d:"Nằm ở một bước quá số ngày cho phép",js:pool.filter(j=>!isOverdue(j)&&isLate(j)),cls:"warn"},
@@ -4745,7 +4757,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-02a";
+const APP_VER="2026-12-02c";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
@@ -4915,6 +4927,7 @@ async function odFill(el,j){const b=el.querySelector("#odBody");if(!b||!odJob(j)
       if(r.lo){odLink(j,r);toast(`Đã gắn ${j.code} với thư mục OneDrive: ${j.od.path}`)}else return put(odMissHtml(j,r));
     }
     const L=await odKids(j.od.id);
+    if(!j.mvAt&&svcOf(j)!=="VC"&&canEdit()){const f=L.find(x=>x.file&&MV_FILE.test(x.name||""));if(f){mvMark(j,true,{name:f.name,url:f.webUrl||""});toast(`${j.code}: thấy tệp ${f.name} trong thư mục lô, đã đánh dấu đã lấy mã vạch.`)}}
     put(`<div class="od-path">${svi("folder")}<a href="${esc(j.od.url)}" target="_blank" rel="noopener">${esc(j.od.path||j.od.name)}</a>${j.od.auto===false?"":""}<button class="ghost sm" data-act="cloudRefresh" title="Tải lại">${svi("refresh")}</button><button class="ghost sm danger" data-act="cloudUnlink">Bỏ gắn</button></div>`+
       (L.length?`<div class="od-files">${L.map(odRowHtml).join("")}</div>`:`<p class="muted" style="margin:6px 0 0">Thư mục trống. Kéo thả tệp vào đây hoặc bấm “Tải tệp lên”.</p>`));
   }catch(e){put(`<p class="muted" style="margin:0">${esc(e.message||String(e))} ${e.login?`<button class="ghost sm" data-act="cloudTab">Đăng nhập</button>`:""}</p>`)}}
@@ -5411,6 +5424,16 @@ function tkNext(j){const c=j.tkCheck;if(!c||!c.ok||!isOpen(j.status))return null
 function tkSugHtml(j){const t=tkNext(j);if(!t||!canEdit())return "";const c=j.tkCheck;
   const why=RE_TQ.test(c.status||"")?`Tờ khai đã ${esc(String(c.status).toLowerCase())}${c.lane?" (luồng "+esc(c.lane)+")":""}`:c.lane?`Tờ khai đã phân luồng ${esc(c.lane.toLowerCase())}`:"Tờ khai đã có trên hệ thống hải quan";
   return `<div class="tk-sug">${svi("okc")}<span>${why}.</span><button type="button" class="primary sm" data-st="${esc(t)}">→ ${esc(t)}</button></div>`}
+/* ---------- mã vạch: tờ khai thông quan / có mã vạch mà chưa lấy thì nhắc; lấy xong thì đánh dấu ---------- */
+const mvTq=j=>{const c=j.tkCheck;return !!(c&&c.ok&&(c.mv||RE_TQ.test(c.status||"")))};
+const mvMissing=j=>isOpen(j.status)&&svcOf(j)!=="VC"&&mvTq(j)&&!j.mvAt&&stIdx(j.status)<=stIdx("Chờ điều xe"); // xe đã chạy / đã sang bảng kê thì chắc chắn đã lấy mã vạch
+const MV_FILE=/m[aã]\s*v[aạ]ch|mavach|^mv[\s_.-]/i;
+function mvRow(j){if(svcOf(j)==="VC")return "";
+  if(j.mvAt)return `<div class="mv-row ok">${svi("okc")}<span>Đã lấy mã vạch <small>${tkT(j.mvAt)}${j.mvBy?" · "+esc(j.mvBy):""}</small>${j.mvFile&&j.mvFile.url?` · <a href="${esc(j.mvFile.url)}" target="_blank" rel="noopener">${esc(j.mvFile.name||"Tệp mã vạch")}</a>`:""}</span>${canEdit()?`<button type="button" class="ghost sm" data-act="mvUndo">Bỏ đánh dấu</button>`:""}</div>`;
+  if(!mvTq(j))return "";
+  return `<div class="mv-row need">${svi("pkg")}<span>Tờ khai đã ${RE_TQ.test(j.tkCheck.status||"")?esc(String(j.tkCheck.status).toLowerCase()):"có mã vạch"}, <b>chưa lấy mã vạch</b>.${isMine(j)&&j.od?" Lưu tệp tên có “MaVach” vào thư mục lô là Sổ tự đánh dấu.":""}</span>${canEdit()?`<button type="button" class="primary sm" data-act="mvDone">✓ Đã lấy mã vạch</button>`:""}</div>`}
+function mvMark(j,on,file){if(on){j.mvAt=Date.now();j.mvBy=window.SOJOB_USER||me();if(file)j.mvFile=file;logH(j,{kind:"note",note:"Đã lấy mã vạch"+(file?": "+file.name:"")})}
+  else{delete j.mvAt;delete j.mvBy;delete j.mvFile;logH(j,{kind:"note",note:"Bỏ đánh dấu đã lấy mã vạch"})}queueSave(j)}
 function tkCheckRow(j){const c=j.tkCheck,busy=TK_BUSY===j.id;
   const line=!c?"":c.ok?`<span class="tkst ok">${/thông quan/i.test(c.status)?svi("okc"):svi("pkg")}<b>${esc(c.status||"Đã có mã vạch")}</b>${c.lane?` · ${c.lane==="Xanh"?'<i class="ldot g"></i>':c.lane==="Vàng"?'<i class="ldot y"></i>':c.lane==="Đỏ"?'<i class="ldot r"></i>':""}Luồng ${esc(c.lane)}`:""}${c.kind?` · ${esc(c.kind)}`:""}</span>`
     :`<span class="tkst bad">${/chưa được cấp phép/i.test(c.msg||"")?svi("hour"):svi("xc")}${esc(c.msg||"Chưa có kết quả")}</span>`;
