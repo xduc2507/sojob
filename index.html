@@ -4171,7 +4171,7 @@ const chatToastKey=()=>"sojob.toasted."+(me()||"x");
 function chatToastLoad(){if(chatToastedLd||!me())return;chatToastedLd=true;try{const o=JSON.parse(localStorage.getItem(chatToastKey())||"{}");for(const k in o)chatToasted.set(k,o[k])}catch(e){}}
 function chatToastSave(){try{const E=[...chatToasted.entries()].sort((a,b)=>(b[1]||0)-(a[1]||0)).slice(0,400);localStorage.setItem(chatToastKey(),JSON.stringify(Object.fromEntries(E)))}catch(e){}}
 const chatMuted=j=>false; // thông báo luôn bật, không cho tắt
-const chatPool=()=>S.all.filter(j=>!(boss()&&isMine(j))); // Việc riêng không báo
+const chatPool=()=>mineOn()?[]:S.all.filter(j=>!(boss()&&isMine(j))); // Việc riêng không báo; đang ở Việc riêng thì để dành tin Sổ chung, về Sổ chung mới báo
 function chatNotify(){
   if(!team()||!S.loaded)return;
   openFromUrl();
@@ -4586,7 +4586,7 @@ const remOn=j=>isOpen(j.status)&&j.status!=="Mới nhận"; // chỉ nhắc job 
 function remList(j){const L=(j.reminders||[]).filter(r=>!r.sent&&r.by===me());if(!L.length||!remOn(j))return "";
   return `<div class="remlist">${L.sort((a,b)=>a.at-b.at).map(r=>`<span class="rem">${svi("alarm")}${esc(new Date(r.at).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"}))}${r.note?" · "+esc(r.note):""}<button type="button" class="x" data-act="remDel" data-rid="${esc(r.id)}" aria-label="Bỏ nhắc">✕</button></span>`).join("")}</div>`}
 function remTick(){if(!S.loaded)return;const now=Date.now();
-  S.all.forEach(j=>(j.reminders||[]).forEach(r=>{if(r.sent||r.by!==me()||r.at>now)return;r.sent=true;r.sentBy="app";queueSave(j);
+  S.all.forEach(j=>(j.reminders||[]).forEach(r=>{if(r.sent||r.by!==me()||r.at>now||!inSpace(j))return;r.sent=true;r.sentBy="app";queueSave(j);
     if(!remOn(j)){r.sentBy="bo-qua-job-xong";return} // job Mới nhận / Hoàn thành / Thất bại: không nhắc
     toast(`⏰ ${j.code}: ${r.note||"đến giờ nhắc"}`);try{const pj={id:j.id,code:j.code,title:j.title,chatByName:"⏰ Nhắc việc",chatLast:r.note||"Đến giờ nhắc"};chatPop(pj)}catch(e){}
     if(document.hidden&&window.Notification&&Notification.permission==="granted")try{const n=new Notification(`⏰ ${j.code} · nhắc việc`,{body:r.note||j.title||"",tag:"rem-"+r.id,icon:"icon-192.png"});n.onclick=()=>{window.focus();openJobAny(j.id);n.close()}}catch(e){}}))}
@@ -4937,7 +4937,7 @@ function teamWatch(){
       const list=snap.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.at||0)-(b.at||0));
       const fresh=list.filter(m=>(m.at||0)>teamPopFrom&&m.by!==me()&&!m.job);
       S.team=list;teamPopFrom=Math.max(teamPopFrom,...list.map(m=>m.at||0));
-      if(fresh.length&&!(S.view==="team"&&!document.hidden)&&!teamMuteOn)teamPop(fresh[fresh.length-1],fresh.length);
+      if(fresh.length&&!(S.view==="team"&&!document.hidden)&&!teamMuteOn&&!mineOn())teamPop(fresh[fresh.length-1],fresh.length);
       teamPaint();
     },e=>{S.teamErr=e?.message||e?.code||"lỗi";teamPaint()});
   }catch(e){S.teamErr=String(e)}
@@ -5088,7 +5088,11 @@ const cbadge=(j,cls)=>{const n=chatUnread(j),k=j.id+(cls||""),o=BADGE_N.get(k);B
 /* ---------- Chuông thông báo trên thanh trên cùng ---------- */
 function notifItems(){
   if(!team()||!S.loaded)return [];
-  const pool=S.all.filter(j=>!(boss()&&isMine(j))),out=[];
+  const priv=mineOn(),pool=S.all.filter(j=>priv?isMine(j):!(boss()&&isMine(j))),out=[];
+  if(priv){ // Việc riêng: chỉ job riêng, không Chat chung / nhắc tên / duyệt lý do của Sổ chung
+    pool.filter(j=>odState(j)==="none").forEach(j=>out.push({k:"o"+j.id,ic:svi("warn"),cls:"bad",t:`${j.code} · ${j.title||""}`,s:`Quá hạn ${odDays(j)} ngày – chưa ghi lý do`,id:j.id}));
+    pool.filter(j=>lateState(j)==="none").forEach(j=>out.push({k:"l"+j.id,ic:svi("hour"),cls:"bad",t:`${j.code} · ${j.title||""}`,s:`Trễ ${lateDays(j)} ngày ở “${j.status}” – chưa ghi lý do`,id:j.id}));
+    return out}
   const tu=typeof teamUnread==="function"?teamUnread():0;
   mnUnread().slice(0,10).forEach(m=>out.push({k:"t"+(m.id||m.at),ic:svi("bell"),cls:"tag",t:`${m.byName||m.by} nhắc đến bạn${m.job?" · "+m.job.code:" · Chat chung"}`,s:m.text||"",
     go:m.job?()=>openJobAny(m.job.id):()=>{S.view="team";if(SPACE==="mine")setSpace("team").then(renderMain);else renderMain()}}));
@@ -5109,9 +5113,9 @@ function nbellPaint(){
   if(nOpen)nPanelPaint(items)}
 function nPanelPaint(items){
   let p=$("#npanel");if(!p){p=document.createElement("div");p.id="npanel";p.className="npanel";p.setAttribute("role","dialog");p.setAttribute("aria-label","Thông báo");document.body.appendChild(p)}
-  p.innerHTML=`<div class="np-h"><b>Thông báo</b><span><button class="ghost sm" data-ntest title="Gửi 1 thông báo thử tới các máy của bạn">${svi("bell")}Thử thông báo</button><button class="ghost sm" data-nclose aria-label="Đóng">✕</button></span></div>`+
+  p.innerHTML=`<div class="np-h"><b>Thông báo${mineOn()?" · Việc riêng":""}</b><span><button class="ghost sm" data-ntest title="Gửi 1 thông báo thử tới các máy của bạn">${svi("bell")}Thử thông báo</button><button class="ghost sm" data-nclose aria-label="Đóng">✕</button></span></div>`+
     (items.length?items.map((it,i)=>`<button class="np-i ${it.cls||""}" data-ni="${i}"><span class="np-ic">${it.ic}</span><span class="np-t"><b>${emoIc(esc(nmClean(it.t)))}</b><small>${emoIc(esc(it.s))}</small></span></button>`).join("")
-      :`<div class="np-empty">Không có gì mới. Tin nhắn mới, job quá hạn và lý do chờ duyệt sẽ hiện ở đây.</div>`);
+      :`<div class="np-empty">${mineOn()?"Việc riêng không có gì mới. Job riêng quá hạn / trễ bước sẽ hiện ở đây (thông báo Sổ chung chỉ hiện khi về Sổ chung).":"Không có gì mới. Tin nhắn mới, job quá hạn và lý do chờ duyệt sẽ hiện ở đây."}</div>`);
   p.onclick=e=>{if(e.target.closest("[data-nclose]")){nToggle(false);return}if(e.target.closest("[data-ntest]")){pushTest();return}const x=e.target.closest("[data-ni]");if(!x)return;const it=items[+x.dataset.ni];nToggle(false);if(it.go)it.go();else if(it.id)openJobAny(it.id)}}
 function nToggle(o){nOpen=o;$("#nbell")?.setAttribute("aria-expanded",o?"true":"false");if(o)nPanelPaint(notifItems());else $("#npanel")?.remove()}
 document.addEventListener("click",e=>{if(e.target.closest("#nbell")){nToggle(!nOpen);return}if(nOpen&&!e.target.closest("#npanel"))nToggle(false)});
@@ -5153,7 +5157,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-03c";
+const APP_VER="2026-12-03d";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
