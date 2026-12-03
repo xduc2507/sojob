@@ -2288,6 +2288,16 @@ html .msthint button[data-act="mstFwd"]:hover{background:var(--accent)!important
 .msthint button small{opacity:.75;font-size:12px;font-weight:500;margin-left:4px}.msthint .mh-r>span{font-weight:600}
 .sm-c{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:6px;font-size:11px;font-weight:700;background:var(--accent-soft);color:var(--accent);vertical-align:1px}
 .sm-book{margin-right:6px}
+/* Tổng hợp: cột cố định, ô số gọn; phần dư dồn cho Công ty và Ghi chú */
+.sm-t{table-layout:fixed;width:100%;min-width:1400px}
+.sm-t th:nth-child(14){width:220px}
+.sm-t th:nth-child(1){width:78px}.sm-t th:nth-child(3){width:108px}.sm-t th:nth-child(4){width:132px}.sm-t th:nth-child(5){width:80px}.sm-t th:nth-child(6){width:60px}.sm-t th:nth-child(7){width:64px}.sm-t th:nth-child(8){width:110px}.sm-t th:nth-child(9){width:110px}.sm-t th:nth-child(10){width:100px}.sm-t th:nth-child(11){width:88px}.sm-t th:nth-child(12){width:118px}.sm-t th:nth-child(13){width:96px}
+.sm-t td.co{max-width:none!important;min-width:0!important}
+.sm-t td{overflow:hidden;text-overflow:ellipsis}
+html .sm-t .sm-in{min-width:0!important;width:100%;background:rgba(118,118,128,.07)!important;border:1px solid transparent!important;box-shadow:none!important;border-radius:8px!important;min-height:34px}
+html .sm-t .sm-in:hover{border-color:var(--line)!important}
+html .sm-t .sm-in:focus{border-color:var(--accent)!important;background:var(--surface)!important}
+html .sm-t select.sm-in{padding-right:22px}
 </style>
 
 <header class="top">
@@ -5428,7 +5438,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-03k";
+const APP_VER="2026-12-03l";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
