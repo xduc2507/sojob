@@ -4453,7 +4453,8 @@ const monthlyOf=j=>{if(num(j.monthly)>0)return num(j.monthly);if(j.doer!=="CHUNG
 function sumRows(month){
   const js=S.jobs.filter(j=>isMine(j)&&String(jobDate(j)).startsWith(month)).sort((a,b)=>jobDate(a).localeCompare(jobDate(b))||String(a.code||"").localeCompare(String(b.code||"")));
   const R=[];
-  js.forEach(j=>{const tks=String(j.tkNo||"").match(/\d{12}/g)||[String(j.tkNo||"").trim()];
+  js.forEach(j=>{const raw=String(j.tkNo||"").trim();if(!raw)return; // chỉ job đã có số tờ khai
+    const tks=raw.match(/\d{12}/g)||[raw];
     tks.forEach((tk,i)=>R.push({j,tk,first:i===0,date:jobDate(j),company:j.company||j.title||"",mst:j.mst||"",fwd:String(j.fwd||"").trim(),kind:kindOf(j),
       qty:i?"":qtyOf(j),thu:i?0:num(j.debitAmount),chi:i?0:num(j.cost),hq:j.hqOfficer||"",state:tkState(j),doer:j.doer||"",monthly:i?0:monthlyOf(j),note:i?"":(j.summary||""),lane:j.lane||"",huy:tkState(j)==="HỦY"}))});
   return R}
@@ -4461,7 +4462,7 @@ function sumTot(R){const t={n:R.length,thu:0,chi:0,monthly:0,tuan:0};R.forEach(r
 function sumByFwd(R){const by={};R.forEach(r=>{const k=r.fwd||"(chưa ghi)";const g=by[k]=by[k]||{k,n:0,thu:0,chi:0,monthly:0};g.n++;g.thu+=r.thu;g.chi+=r.chi;g.monthly+=r.monthly});return Object.values(by).sort((a,b)=>b.n-a.n)}
 function renderSum(el){
   const ml=m=>m.slice(5)+"/"+m.slice(0,4),now=TODAY().slice(0,7);
-  const months=[...new Set(S.jobs.filter(isMine).map(j=>String(jobDate(j)).slice(0,7)))].filter(Boolean);if(!months.includes(now))months.push(now);months.sort().reverse();
+  const months=[...new Set(S.jobs.filter(j=>isMine(j)&&String(j.tkNo||"").trim()).map(j=>String(jobDate(j)).slice(0,7)))].filter(Boolean);if(!months.includes(now))months.push(now);months.sort().reverse();
   if(!S.sumMonth||!months.includes(S.sumMonth))S.sumMonth=now;
   const all=sumRows(S.sumMonth),G=sumByFwd(all),R=S.sumFwd?all.filter(r=>(r.fwd||"(chưa ghi)")===S.sumFwd):all,t=sumTot(R),v=x=>x?fmt(x,"VND"):"",i=months.indexOf(S.sumMonth);
   const hqL=[...new Set(HQ_LIST.concat(S.jobs.map(j=>String(j.hqOfficer||"").trim()).filter(Boolean)))];
@@ -4471,7 +4472,7 @@ function renderSum(el){
   el.innerHTML=`<div class="rp sm"><div class="rp-h sm-h">
       <div class="sm-mon"><button class="ghost" data-smm="-1" ${i>=months.length-1?"disabled":""} aria-label="Tháng trước">‹</button><select id="smMonth" aria-label="Chọn tháng">${months.map(m=>`<option value="${m}"${m===S.sumMonth?" selected":""}>Tháng ${ml(m)}</option>`).join("")}</select><button class="ghost" data-smm="1" ${i<=0?"disabled":""} aria-label="Tháng sau">›</button></div>
       <button class="primary" id="smXlsx">${ic("xlsx")}Xuất Excel tháng</button>
-      <span class="muted">Việc riêng · mỗi tờ khai 1 dòng · tạo job là có dòng · bấm ô để sửa</span></div>
+      <span class="muted">Việc riêng · mỗi tờ khai 1 dòng · job có số tờ khai mới vào bảng · bấm ô để sửa</span></div>
     <div class="rp-k sm-k">
       <div><b>${t.n}</b><span>tờ khai${S.sumFwd?" · "+esc(S.sumFwd):""}</span><small>${R.filter(r=>r.state==="TQ").length} TQ · ${R.filter(r=>r.state==="Chưa TQ").length} chưa TQ</small></div>
       <div><b>${fmt(t.thu,"VND")}</b><span>tổng thu</span><small>chi ${fmt(t.chi,"VND")}</small></div>
@@ -4488,7 +4489,7 @@ function renderSum(el){
         <td class="num">${ed(r,"qty",r.qty,"")}</td><td class="num">${ed(r,"debitAmount",v(r.thu),"0","mn")}</td><td class="num">${ed(r,"cost",v(r.chi),"0","mn")}</td>
         <td>${ed(r,"hqOfficer",r.hq,"","hq")}</td><td><span class="sm-st st-${r.state==="TQ"?"ok":r.huy?"x":"w"}">${esc(r.state)}</span></td>
         <td>${r.first?`<select class="sm-in" data-sid="${esc(r.j.id)}" data-sf="doer" aria-label="Thực hiện"><option value=""></option>${["R","Tuấn","CHUNG THÁNG"].map(d=>`<option${d===r.doer?" selected":""}>${d}</option>`).join("")}</select>`:esc(r.doer)}</td>
-        <td class="num">${v(r.monthly)}</td><td>${ed(r,"summary",r.note,"","nt")}</td></tr>`).join("")||`<tr><td colspan="14" class="muted">Tháng ${ml(S.sumMonth)} chưa có job riêng nào. Tạo job là dòng tự hiện ở đây.</td></tr>`}
+        <td class="num">${v(r.monthly)}</td><td>${ed(r,"summary",r.note,"","nt")}</td></tr>`).join("")||`<tr><td colspan="14" class="muted">Tháng ${ml(S.sumMonth)} chưa có tờ khai nào. Job riêng nhập số tờ khai là tự hiện ở đây.</td></tr>`}
       </tbody>${R.length?`<tfoot><tr><td colspan="6">TỔNG · ${t.n} tờ khai</td><td></td><td class="num">${fmt(t.thu,"VND")}</td><td class="num">${fmt(t.chi,"VND")}</td><td colspan="3">Lãi <b>${fmt(t.lai,"VND")}</b></td><td class="num">${v(t.monthly)}</td><td></td></tr></tfoot>`:""}</table></div></div>`;
   el.querySelector("#smMonth").onchange=e=>{S.sumMonth=e.target.value;S.sumFwd="";renderSum(el)};
   el.querySelectorAll("[data-smm]").forEach(b=>b.onclick=()=>{const k=months.indexOf(S.sumMonth)-(+b.dataset.smm);if(months[k]){S.sumMonth=months[k];S.sumFwd="";renderSum(el)}});
@@ -4505,7 +4506,7 @@ document.addEventListener("change",e=>{const x=e.target.closest(".sm-t [data-sf]
 document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const x=e.target.closest&&e.target.closest(".sm-t input[data-sf]");if(!x)return;e.preventDefault();
   const L=[...document.querySelectorAll(`.sm-t input[data-sf="${x.dataset.sf}"]`)],k=L.indexOf(x);x.blur();const n=L[k+1];if(n)setTimeout(()=>{const y=document.querySelector(`.sm-t input[data-sf="${x.dataset.sf}"][data-sid="${CSS.escape(n.dataset.sid)}"]`);if(y){y.focus();y.select()}},0)});
 async function sumXlsx(month){
-  const R=sumRows(month);if(!R.length){toast("Tháng này chưa có job riêng nào.");return}
+  const R=sumRows(month);if(!R.length){toast("Tháng này chưa có tờ khai nào.");return}
   let X;try{X=await loadXL()}catch(e){return toast(e.message)}
   const ml=month.slice(5)+"/"+month.slice(0,4),last=new Date(+month.slice(0,4),+month.slice(5,7),0).getDate();
   const wb=new X.Workbook(),ws=wb.addWorksheet(("TK "+month.slice(5)+"-"+month.slice(0,4)),{views:[{state:"frozen",ySplit:1}]});
@@ -5281,7 +5282,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-03e";
+const APP_VER="2026-12-03f";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
