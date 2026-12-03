@@ -2203,6 +2203,7 @@ html.ios.may .tdw-i[aria-pressed="true"]{outline:2px solid var(--accent);outline
   html.ios.may[data-view="team"] .app>.bar::before{content:"Chat chung"}
   html.ios.may[data-view="mail"] .app>.bar::before{content:"Email"}
   html.ios.may[data-view="report"] .app>.bar::before{content:"Báo cáo"}
+  html.ios.may[data-view="sum"] .app>.bar::before{content:"Tổng hợp"}
   html.ios.may[data-view="list"] .app>.bar::before{content:"Danh sách"}
   html.ios.may[data-view="od"] .app>.bar::before{content:"Quá hạn"}
   html.ios.may[data-view="archive"] .app>.bar::before{content:"Lưu trữ"}
@@ -2240,6 +2241,29 @@ html.ios.may .tdw-i.bad:not(.zero) .tdw-l,html.ios.may[data-theme] .tdw-i.bad:no
   html:not([data-theme="light"]) .chat .m.tagme .tagme-l{color:#FFD45C!important}}
 html[data-theme="dark"] .chat .m.tagme{background:rgba(255,196,0,.16)!important;border-color:rgba(255,196,0,.45)!important}
 html[data-theme="dark"] .chat .m.tagme .tagme-l{color:#FFD45C!important}
+/* Tổng hợp tháng (Việc riêng) */
+.sm{max-width:none}
+.sm-mon{display:flex;align-items:center;gap:4px}.sm-mon select{min-width:150px;font-weight:600}.sm-mon button{min-width:40px;font-size:20px;line-height:1}
+.sm-k{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.sm-fw{display:flex;gap:6px;flex-wrap:wrap}
+.sm-fw button{display:inline-flex;align-items:baseline;gap:6px;border-radius:999px;padding:6px 12px;font-size:14px}
+.sm-fw button small{color:var(--muted);font-size:12px}.sm-fw button.on{background:var(--accent)!important;color:#fff!important;border-color:transparent!important}.sm-fw button.on small{color:rgba(255,255,255,.85)}
+.sm-w{max-height:calc(100dvh - 330px);overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.sm-t{font-size:13.5px;min-width:1420px}
+.sm-t thead th{position:sticky;top:0;z-index:1;background:var(--surface);white-space:nowrap}
+.sm-t td{padding:4px 6px;vertical-align:middle}.sm-t td.nw{white-space:nowrap}
+.sm-t td.co{max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sm-t tr.huy td{opacity:.5;text-decoration:line-through}
+.sm-t tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--surface);border-top:2px solid var(--line)}
+.sm-in{width:100%;min-width:60px;min-height:34px;padding:4px 6px;border:1px solid transparent;border-radius:6px;background:transparent;font:inherit;color:inherit}
+.sm-in:hover{border-color:var(--line)}.sm-in:focus{border-color:var(--accent);background:var(--surface);outline:none}
+.sm-in.mn{text-align:right;min-width:96px}.sm-in.nt{min-width:180px}.sm-in.hq{min-width:96px}select.sm-in{min-width:136px}.sm-t td{white-space:nowrap}.sm-t td.co{min-width:210px}
+.sm-t td.num .sm-in{text-align:right}
+.sm-tk{padding:3px 8px;min-height:30px;border-radius:6px;font-family:var(--f-mono,monospace);font-size:13px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.sm-tk.ln-g{background:#00B050!important;color:#fff!important;border-color:transparent}.sm-tk.ln-y{background:#FFE34D!important;color:#3a3000!important;border-color:transparent}.sm-tk.ln-r{background:#E5383B!important;color:#fff!important;border-color:transparent}
+.sm-st{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.sm-st.st-ok{background:rgba(34,181,115,.15);color:#15824F}.sm-st.st-w{background:rgba(255,159,10,.18);color:#9A5B00}.sm-st.st-x{background:rgba(142,142,147,.2);color:var(--muted)}
+@media (max-width:780px){.sm-w{max-height:none}.sm-h .muted{display:none}}
 </style>
 
 <header class="top">
@@ -2262,7 +2286,7 @@ html[data-theme="dark"] .chat .m.tagme .tagme-l{color:#FFD45C!important}
       <div class="tabs" role="tablist">
         <button data-view="today"><i class="fa fa-sun-o ic-fa" aria-hidden="true"></i>Hôm nay<span class="cbadge" id="todayN" hidden></span></button><button data-view="team" hidden><i class="fa fa-comments ic-fa" aria-hidden="true"></i>Chat chung<span class="tbadge" id="teamBadge" hidden></span></button>
         <button data-view="board"><i class="fa fa-columns ic-fa" aria-hidden="true"></i>Quy trình</button>
-        <button data-view="list" hidden><i class="fa fa-list ic-fa" aria-hidden="true"></i>Danh sách</button><button data-view="mail" hidden><i class="fa fa-envelope ic-fa" aria-hidden="true"></i>Email<span class="tbadge" id="mailBadge" hidden></span></button><button data-view="od" hidden><i class="fa fa-cloud ic-fa" aria-hidden="true"></i>OneDrive</button><button data-view="report" hidden><i class="fa fa-bar-chart ic-fa" aria-hidden="true"></i>Báo cáo</button><button type="button" class="tmore" data-more aria-haspopup="true" aria-expanded="false"><i class="fa fa-ellipsis-h ic-fa" aria-hidden="true"></i>Thêm</button>
+        <button data-view="list" hidden><i class="fa fa-list ic-fa" aria-hidden="true"></i>Danh sách</button><button data-view="mail" hidden><i class="fa fa-envelope ic-fa" aria-hidden="true"></i>Email<span class="tbadge" id="mailBadge" hidden></span></button><button data-view="od" hidden><i class="fa fa-cloud ic-fa" aria-hidden="true"></i>OneDrive</button><button data-view="report" hidden><i class="fa fa-bar-chart ic-fa" aria-hidden="true"></i>Báo cáo</button><button data-view="sum" hidden><i class="fa fa-table ic-fa" aria-hidden="true"></i>Tổng hợp</button><button type="button" class="tmore" data-more aria-haspopup="true" aria-expanded="false"><i class="fa fa-ellipsis-h ic-fa" aria-hidden="true"></i>Thêm</button>
       </div>
       <span class="sp"></span>
       <button type="button" id="fMine" class="sm fmine" aria-pressed="false" title="Chỉ hiện job mình phụ trách" hidden><svg class="svi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Việc của tôi</button><select id="fWho" class="fwho" aria-label="Lọc theo người phụ trách" hidden></select>
@@ -3122,7 +3146,7 @@ function iosGo(fn,dir){if(!iosOn()||iosCalm()||!document.startViewTransition){fn
 function iosTabDir(v){const bs=[...document.querySelectorAll(".bar .tabs button[data-view]")].filter(b=>b.offsetWidth),i=bs.findIndex(b=>b.dataset.view===v),k=bs.findIndex(b=>b.dataset.view===S.view);return i>k?"r":"l"}
 function renderMain(){
   document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.view===S.view));iosIndAll();
-  document.body.classList.toggle("view-board",S.view==="board");document.documentElement.dataset.view=S.view;requestAnimationFrame(kbLock);document.body.classList.toggle("view-archive",S.view==="archive");document.body.classList.toggle("view-report",S.view==="report"||S.view==="today"||S.view==="mail");if(S.view!=="board")closeKmenu();
+  document.body.classList.toggle("view-board",S.view==="board");document.documentElement.dataset.view=S.view;requestAnimationFrame(kbLock);document.body.classList.toggle("view-archive",S.view==="archive");document.body.classList.toggle("view-report",S.view==="report"||S.view==="sum"||S.view==="today"||S.view==="mail");if(S.view!=="board")closeKmenu();
   $("#fStatus").hidden=S.view!=="list";
   renderProfile();
   const el=$("#content");
@@ -3134,17 +3158,20 @@ function renderMain(){
   document.body.classList.toggle("view-team",S.view==="team");tmoreSync();
   {const rb=document.querySelector('.tabs [data-view="report"]');if(rb)rb.hidden=!boss()}
   if(S.view==="report"&&!boss())S.view="today";
+  {const sb=document.querySelector('.tabs [data-view="sum"]');if(sb)sb.hidden=!mineOn()}
+  if(S.view==="sum"&&!mineOn())S.view="today";tmoreSync();
   fMinePaint();try{bulkBar()}catch(e){}
   {const mb=document.querySelector('.tabs [data-view="mail"]');if(mb)mb.hidden=!mailOn()}
   {const ob=document.querySelector('.tabs [data-view="od"]');if(ob)ob.hidden=!odOn()}
   if(S.view==="od"&&!odOn())S.view="today";
-  document.body.classList.toggle("view-report",S.view==="report"||S.view==="today"||S.view==="mail"||S.view==="od");
+  document.body.classList.toggle("view-report",S.view==="report"||S.view==="sum"||S.view==="today"||S.view==="mail"||S.view==="od");
   if(S.view==="od"){renderOd(el);return}
   if(S.view==="mail"&&!mailOn())S.view="today";
   if(S.view==="team"){renderTeam(el);return}
   mjWatch();mlWatch();
   if(S.view==="mail"){renderMail(el);mjPaint();return}
   if(S.view==="report"){renderReport(el);return}
+  if(S.view==="sum"){renderSum(el);return}
   if(S.view==="today"){renderToday(el);mjPaint();return}
   if(S.view==="archive"){renderArchive(el);return}
   if(S.view==="tpl"){
@@ -3507,13 +3534,13 @@ $("#fStatus").addEventListener("change",e=>{S.fStatus=e.target.value;renderMain(
 document.querySelectorAll(".tabs button[data-view]").forEach(b=>b.addEventListener("click",()=>{tmenuClose();const v=b.dataset.view;if(v===S.view){renderMain();return}iosGo(()=>{S.view=v;renderMain()},iosTabDir(v));try{b.scrollIntoView({block:"nearest",inline:"nearest"})}catch(e){}}));
 /* Điện thoại: thanh tab ở đáy; Danh sách / Báo cáo nằm trong nút Thêm */
 function tmenuClose(){document.getElementById("tmenu")?.remove();document.querySelector(".tmore")?.setAttribute("aria-expanded","false")}
-function tmoreSync(){const m=document.querySelector(".tmore");if(!m)return;const on=S.view==="list"||S.view==="report";m.classList.toggle("on",on);
-  m.innerHTML=on?`<i class="fa fa-${S.view==="list"?"list":"bar-chart"} ic-fa" aria-hidden="true"></i>${S.view==="list"?"Danh sách":"Báo cáo"}`:`<i class="fa fa-ellipsis-h ic-fa" aria-hidden="true"></i>Thêm`}
+function tmoreSync(){const m=document.querySelector(".tmore");if(!m)return;const tb=document.querySelector(`.tabs [data-view="${S.view}"]`),on=(S.view==="list"||S.view==="report"||S.view==="sum")&&!(tb&&tb.offsetParent);m.classList.toggle("on",on);
+  m.innerHTML=on?`<i class="fa fa-${S.view==="list"?"list":S.view==="sum"?"table":"bar-chart"} ic-fa" aria-hidden="true"></i>${S.view==="list"?"Danh sách":S.view==="sum"?"Tổng hợp":"Báo cáo"}`:`<i class="fa fa-ellipsis-h ic-fa" aria-hidden="true"></i>Thêm`}
 document.addEventListener("click",e=>{
   const m=e.target.closest("[data-more]");
   if(m){if(document.getElementById("tmenu")){tmenuClose();return}
     const d=document.createElement("div");d.id="tmenu";d.className="tmenu";d.setAttribute("role","menu");
-    d.innerHTML=[...document.querySelectorAll('.tabs [data-view="list"],.tabs [data-view="report"]')].filter(b=>!b.hidden).map(b=>`<button type="button" role="menuitem" data-tv="${b.dataset.view}" class="${S.view===b.dataset.view?"on":""}">${b.innerHTML}</button>`).join("");
+    d.innerHTML=[...document.querySelectorAll('.tabs [data-view="list"],.tabs [data-view="report"],.tabs [data-view="sum"]')].filter(b=>!b.hidden).map(b=>`<button type="button" role="menuitem" data-tv="${b.dataset.view}" class="${S.view===b.dataset.view?"on":""}">${b.innerHTML}</button>`).join("");
     document.body.appendChild(d);m.setAttribute("aria-expanded","true");return}
   const t=e.target.closest("#tmenu [data-tv]");if(t){tmenuClose();S.view=t.dataset.tv;renderMain();return}
   if(document.getElementById("tmenu")&&!e.target.closest("#tmenu"))tmenuClose();
@@ -4414,6 +4441,103 @@ async function rpXlsx(r){
   r.R.forEach(x=>b.addRow([x.j.code,dmy(jobDate(x.j)),x.j.title||"",x.j.fwd||"",x.j.company||"",x.j.status,x.dv,x.ch,x.net,x.lai,x.no||null]));hd(b);
   const buf=await wb.xlsx.writeBuffer(),u=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
   const l=document.createElement("a");l.href=u;l.download=`bao-cao-${r.month}.xlsx`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Đã xuất báo cáo tháng "+r.month.slice(5)+"/"+r.month.slice(0,4)+".")}
+/* ---------- Tổng hợp tháng (Việc riêng): mỗi tờ khai 1 dòng như sheet “TK 2026”, tự có dòng khi tạo job, sửa thu/chi ngay trên bảng ---------- */
+S.sumMonth=null;S.sumFwd="";
+const HQ_LIST=["03YY","C TÂM","DUNG","ĐĂNG","ĐNĐN","HẠNH","M.HẰNG","N.HẰNG","HCM","HIẾU","KHOA","LỆ","LOAN","NGỌC","NGUYỆT","SƯƠNG","TÂM","UYÊN","VÂN","XXX"];
+const MONTHLY_FEE=500000; // chung tháng: 500k × số cont (LCL tính 1)
+const kindOf=j=>j.kind||Object.keys(KIND2MODE).find(k=>KIND2MODE[k]===j.mode)||"";
+const qtyOf=j=>{if(j.qty!==undefined&&j.qty!==null&&String(j.qty).trim()!=="")return isNaN(+j.qty)?j.qty:+j.qty;
+  const m=String(j.cont||"").match(/(\d+)\s*[x×*]/gi);return m?m.reduce((a,s)=>a+parseInt(s),0):""};
+const tkState=j=>j.status===FAIL||j.failReason==="Huỷ tờ khai"?"HỦY":(!isOpen(j.status)||stIdx(j.status)>stIdx("Kiểm hóa"))?"TQ":"Chưa TQ";
+const monthlyOf=j=>{if(num(j.monthly)>0)return num(j.monthly);if(j.doer!=="CHUNG THÁNG")return 0;const q=qtyOf(j);return MONTHLY_FEE*(kindOf(j)==="LCL"?1:(num(q)||1))};
+function sumRows(month){
+  const js=S.jobs.filter(j=>isMine(j)&&String(jobDate(j)).startsWith(month)).sort((a,b)=>jobDate(a).localeCompare(jobDate(b))||String(a.code||"").localeCompare(String(b.code||"")));
+  const R=[];
+  js.forEach(j=>{const tks=String(j.tkNo||"").match(/\d{12}/g)||[String(j.tkNo||"").trim()];
+    tks.forEach((tk,i)=>R.push({j,tk,first:i===0,date:jobDate(j),company:j.company||j.title||"",mst:j.mst||"",fwd:String(j.fwd||"").trim(),kind:kindOf(j),
+      qty:i?"":qtyOf(j),thu:i?0:num(j.debitAmount),chi:i?0:num(j.cost),hq:j.hqOfficer||"",state:tkState(j),doer:j.doer||"",monthly:i?0:monthlyOf(j),note:i?"":(j.summary||""),lane:j.lane||"",huy:tkState(j)==="HỦY"}))});
+  return R}
+function sumTot(R){const t={n:R.length,thu:0,chi:0,monthly:0,tuan:0};R.forEach(r=>{t.thu+=r.thu;t.chi+=r.chi;t.monthly+=r.monthly;if(r.doer==="Tuấn")t.tuan++});t.lai=t.thu-t.chi;return t}
+function sumByFwd(R){const by={};R.forEach(r=>{const k=r.fwd||"(chưa ghi)";const g=by[k]=by[k]||{k,n:0,thu:0,chi:0,monthly:0};g.n++;g.thu+=r.thu;g.chi+=r.chi;g.monthly+=r.monthly});return Object.values(by).sort((a,b)=>b.n-a.n)}
+function renderSum(el){
+  const ml=m=>m.slice(5)+"/"+m.slice(0,4),now=TODAY().slice(0,7);
+  const months=[...new Set(S.jobs.filter(isMine).map(j=>String(jobDate(j)).slice(0,7)))].filter(Boolean);if(!months.includes(now))months.push(now);months.sort().reverse();
+  if(!S.sumMonth||!months.includes(S.sumMonth))S.sumMonth=now;
+  const all=sumRows(S.sumMonth),G=sumByFwd(all),R=S.sumFwd?all.filter(r=>(r.fwd||"(chưa ghi)")===S.sumFwd):all,t=sumTot(R),v=x=>x?fmt(x,"VND"):"",i=months.indexOf(S.sumMonth);
+  const hqL=[...new Set(HQ_LIST.concat(S.jobs.map(j=>String(j.hqOfficer||"").trim()).filter(Boolean)))];
+  const keep=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#content .sm-t")?[document.activeElement.dataset.sf,document.activeElement.dataset.sid]:null;
+  el.dataset.v="sum";
+  const ed=(r,f,val,ph,cls)=>r.first?`<input class="sm-in ${cls||""}" data-sid="${esc(r.j.id)}" data-sf="${f}" value="${esc(val)}" placeholder="${ph||""}"${/thu|chi|qty/.test(f)?' inputmode="numeric"':""}${f==="hqOfficer"?' list="smHq"':""} aria-label="${f}">`:`<span class="muted">${esc(val)}</span>`;
+  el.innerHTML=`<div class="rp sm"><div class="rp-h sm-h">
+      <div class="sm-mon"><button class="ghost" data-smm="-1" ${i>=months.length-1?"disabled":""} aria-label="Tháng trước">‹</button><select id="smMonth" aria-label="Chọn tháng">${months.map(m=>`<option value="${m}"${m===S.sumMonth?" selected":""}>Tháng ${ml(m)}</option>`).join("")}</select><button class="ghost" data-smm="1" ${i<=0?"disabled":""} aria-label="Tháng sau">›</button></div>
+      <button class="primary" id="smXlsx">${ic("xlsx")}Xuất Excel tháng</button>
+      <span class="muted">Việc riêng · mỗi tờ khai 1 dòng · tạo job là có dòng · bấm ô để sửa</span></div>
+    <div class="rp-k sm-k">
+      <div><b>${t.n}</b><span>tờ khai${S.sumFwd?" · "+esc(S.sumFwd):""}</span><small>${R.filter(r=>r.state==="TQ").length} TQ · ${R.filter(r=>r.state==="Chưa TQ").length} chưa TQ</small></div>
+      <div><b>${fmt(t.thu,"VND")}</b><span>tổng thu</span><small>chi ${fmt(t.chi,"VND")}</small></div>
+      <div><b>${fmt(t.lai,"VND")}</b><span>lãi (thu − chi)</span><small>${R.filter(r=>r.first&&!r.thu&&!r.huy).length} dòng chưa nhập thu</small></div>
+      <div><b>${fmt(t.tuan*FEE_TUAN,"VND")}</b><span>trả Tuấn</span><small>${t.tuan} tk × ${fmt(FEE_TUAN,"VND")}</small></div>
+      <div><b>${fmt(t.monthly,"VND")}</b><span>chung tháng</span><small>500k × số cont, LCL tính 1</small></div></div>
+    ${G.length?`<div class="sm-fw" role="group" aria-label="Lọc theo FWD"><button class="${S.sumFwd?"":"on"}" data-smf="">Tất cả <b>${all.length}</b></button>${G.map(g=>`<button class="${S.sumFwd===g.k?"on":""}" data-smf="${esc(g.k)}" title="Thu ${fmt(g.thu,"VND")} · chi ${fmt(g.chi,"VND")}">${esc(g.k)} <b>${g.n}</b><small>${fmt(g.thu,"VND")}</small></button>`).join("")}</div>`:""}
+    <datalist id="smHq">${hqL.map(h=>`<option value="${esc(h)}">`).join("")}</datalist>
+    <div class="qwrap sm-w"><table class="rp-t sm-t"><thead><tr><th>Ngày</th><th>Công ty</th><th>MST</th><th>Số tờ khai</th><th>FWD</th><th>Loại</th><th class="num">SL</th><th class="num">Thu</th><th class="num">Chi</th><th>HQ</th><th>Tình trạng</th><th>Thực hiện</th><th class="num">Chung tháng</th><th>Ghi chú</th></tr></thead><tbody>
+      ${R.map(r=>`<tr class="${r.huy?"huy":""}${r.first?"":" sub"}">
+        <td class="nw">${esc(dmy(r.date))}</td><td class="co" title="${esc(r.company)}">${esc(r.company)}</td><td class="mono nw">${esc(r.mst)}</td>
+        <td class="mono nw"><button class="sm-tk ln-${r.lane==="Xanh"?"g":r.lane==="Vàng"?"y":r.lane==="Đỏ"?"r":"0"}" data-smopen="${esc(r.j.id)}" title="Mở job ${esc(r.j.code||"")}${r.lane?" · luồng "+esc(r.lane.toLowerCase()):""}">${esc(r.tk||"(chưa có số)")}</button></td>
+        <td class="nw">${esc(r.fwd)}</td><td>${esc(r.kind)}</td>
+        <td class="num">${ed(r,"qty",r.qty,"")}</td><td class="num">${ed(r,"debitAmount",v(r.thu),"0","mn")}</td><td class="num">${ed(r,"cost",v(r.chi),"0","mn")}</td>
+        <td>${ed(r,"hqOfficer",r.hq,"","hq")}</td><td><span class="sm-st st-${r.state==="TQ"?"ok":r.huy?"x":"w"}">${esc(r.state)}</span></td>
+        <td>${r.first?`<select class="sm-in" data-sid="${esc(r.j.id)}" data-sf="doer" aria-label="Thực hiện"><option value=""></option>${["R","Tuấn","CHUNG THÁNG"].map(d=>`<option${d===r.doer?" selected":""}>${d}</option>`).join("")}</select>`:esc(r.doer)}</td>
+        <td class="num">${v(r.monthly)}</td><td>${ed(r,"summary",r.note,"","nt")}</td></tr>`).join("")||`<tr><td colspan="14" class="muted">Tháng ${ml(S.sumMonth)} chưa có job riêng nào. Tạo job là dòng tự hiện ở đây.</td></tr>`}
+      </tbody>${R.length?`<tfoot><tr><td colspan="6">TỔNG · ${t.n} tờ khai</td><td></td><td class="num">${fmt(t.thu,"VND")}</td><td class="num">${fmt(t.chi,"VND")}</td><td colspan="3">Lãi <b>${fmt(t.lai,"VND")}</b></td><td class="num">${v(t.monthly)}</td><td></td></tr></tfoot>`:""}</table></div></div>`;
+  el.querySelector("#smMonth").onchange=e=>{S.sumMonth=e.target.value;S.sumFwd="";renderSum(el)};
+  el.querySelectorAll("[data-smm]").forEach(b=>b.onclick=()=>{const k=months.indexOf(S.sumMonth)-(+b.dataset.smm);if(months[k]){S.sumMonth=months[k];S.sumFwd="";renderSum(el)}});
+  el.querySelectorAll("[data-smf]").forEach(b=>b.onclick=()=>{S.sumFwd=b.dataset.smf;renderSum(el)});
+  el.querySelector("#smXlsx").onclick=()=>sumXlsx(S.sumMonth);
+  if(keep){const x=el.querySelector(`[data-sf="${keep[0]}"][data-sid="${CSS.escape(keep[1]||"")}"]`);if(x)x.focus()}
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-smopen]");if(!b)return;openJobAny(b.dataset.smopen)});
+document.addEventListener("change",e=>{const x=e.target.closest(".sm-t [data-sf]");if(!x)return;
+  const j=S.all.find(y=>y.id===x.dataset.sid);if(!j)return;const f=x.dataset.sf,raw=String(x.value||"").trim();
+  let val=raw;if(f==="debitAmount"||f==="cost")val=raw?String(xlNum(raw)):"";if(f==="qty")val=raw.replace(/[^\d.,]/g,"");
+  if(String(j[f]||"")===val)return;j[f]=val;if(f==="debitAmount"&&val&&!j.debitCurrency)j.debitCurrency="VND";
+  queueSave(j);const el=$("#content");if(S.view==="sum"&&el)renderSum(el)});
+document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const x=e.target.closest&&e.target.closest(".sm-t input[data-sf]");if(!x)return;e.preventDefault();
+  const L=[...document.querySelectorAll(`.sm-t input[data-sf="${x.dataset.sf}"]`)],k=L.indexOf(x);x.blur();const n=L[k+1];if(n)setTimeout(()=>{const y=document.querySelector(`.sm-t input[data-sf="${x.dataset.sf}"][data-sid="${CSS.escape(n.dataset.sid)}"]`);if(y){y.focus();y.select()}},0)});
+async function sumXlsx(month){
+  const R=sumRows(month);if(!R.length){toast("Tháng này chưa có job riêng nào.");return}
+  let X;try{X=await loadXL()}catch(e){return toast(e.message)}
+  const ml=month.slice(5)+"/"+month.slice(0,4),last=new Date(+month.slice(0,4),+month.slice(5,7),0).getDate();
+  const wb=new X.Workbook(),ws=wb.addWorksheet(("TK "+month.slice(5)+"-"+month.slice(0,4)),{views:[{state:"frozen",ySplit:1}]});
+  ws.columns=XCOLS.map(([k,,h,w])=>({header:k==="fwd"?"FWD":h,key:k,width:k==="company"?54:k==="note"?42:w}));
+  const hd=ws.getRow(1);hd.font={bold:true,color:{argb:"FFFFFFFF"}};hd.alignment={horizontal:"center",vertical:"middle"};hd.height=22;
+  hd.eachCell(c=>{c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF1F6E43"}};c.border={bottom:{style:"thin"}}});
+  R.forEach(r=>{const row=ws.addRow({date:new Date(r.date+"T00:00:00Z"),company:r.company,mst:r.mst,tkNo:/^\d{12}$/.test(r.tk)?+r.tk:r.tk,fwd:r.fwd,kind:r.kind,qty:r.qty===""?null:r.qty,
+      thu:r.first?r.thu:null,chi:r.first?r.chi:null,hqOfficer:r.hq,state:r.state,doer:r.doer,monthly:r.monthly||null,note:[r.note,r.lane&&r.first?"luồng "+r.lane.toLowerCase():""].filter(Boolean).join(" · ")});
+    row.getCell("date").numFmt="dd/mm/yyyy";["thu","chi","monthly"].forEach(k=>row.getCell(k).numFmt="#,##0");row.getCell("tkNo").numFmt="0";
+    ["tkNo","state","doer","kind"].forEach(k=>row.getCell(k).alignment={horizontal:"center"});
+    if(LANE_RGB[r.lane])row.getCell("tkNo").fill={type:"pattern",pattern:"solid",fgColor:{argb:LANE_RGB[r.lane]}};
+    if(r.huy)row.font={color:{argb:"FF9A9A9A"},strike:true}});
+  const n=ws.rowCount;ws.autoFilter={from:"A1",to:{row:n,column:XCOLS.length}};
+  const t=ws.addRow({company:`TỔNG (${R.length} tờ khai) · LÃI = THU − CHI`,thu:{formula:`SUM(H2:H${n})`},chi:{formula:`SUM(I2:I${n})`},hqOfficer:{formula:`H${n+1}-I${n+1}`},monthly:{formula:`SUM(M2:M${n})`}});
+  t.font={bold:true};["thu","chi","hqOfficer","monthly"].forEach(k=>t.getCell(k).numFmt="#,##0");
+  // mỗi FWD 1 sheet theo mẫu “BC TMC 2026”
+  const used=new Set([ws.name]);
+  sumByFwd(R).forEach(g=>{let nm=("BC "+g.k).replace(/[\[\]:*?\/\\]/g," ").slice(0,28).trim();while(used.has(nm))nm=nm.slice(0,26)+"·"+used.size;used.add(nm);
+    const b=wb.addWorksheet(nm),L=R.filter(r=>(r.fwd||"(chưa ghi)")===g.k);
+    b.columns=[{width:3},{width:12},{width:50},{width:16},{width:11},{width:10},{width:14},{width:13},{width:13},{width:40}];
+    b.getCell("B2").value=`BÁO CÁO CHI TIẾT & TỔNG HỢP TỜ KHAI ${g.k} - THÁNG ${ml}`;b.getCell("B2").font={bold:true,size:14,color:{argb:"FF1F4E79"}};
+    b.getCell("B3").value=`Kỳ đối soát: 01/${ml} - ${pad(last)}/${ml} | Đối tác: ${g.k}`;b.getCell("B3").font={italic:true,color:{argb:"FF595959"}};
+    b.getCell("B4").value="TỔNG SỐ TỜ KHAI";b.getCell("D4").value="TỔNG THU";["B4","D4"].forEach(c=>b.getCell(c).font={bold:true,color:{argb:"FF595959"}});
+    const h=7,f=h+1,e=h+L.length,tr=e+1;
+    b.getCell("B5").value={formula:`COUNTA(D${f}:D${e})`};b.getCell("D5").value={formula:`SUM(G${tr}:I${tr})`};["B5","D5"].forEach(c=>{b.getCell(c).font={bold:true,size:16};b.getCell(c).numFmt="#,##0"});
+    const hr=b.getRow(h);["NGÀY","CÔNG TY","SỐ TỜ KHAI","LOẠI HÀNG","SỐ LƯỢNG","PHÍ DV","CHI THÊM","ĐẠI LÝ HQ","GHI CHÚ"].forEach((x,k)=>{const c=hr.getCell(k+2);c.value=x;c.font={bold:true,color:{argb:"FFFFFFFF"}};c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF1F4E79"}};c.alignment={horizontal:"center"}});
+    L.forEach((r,k)=>{const row=b.getRow(f+k);row.getCell(2).value=new Date(r.date+"T00:00:00Z");row.getCell(2).numFmt="dd/mm/yyyy";row.getCell(3).value=r.company;row.getCell(4).value=r.tk;
+      row.getCell(5).value=r.kind;row.getCell(6).value=r.qty===""?null:r.qty;row.getCell(7).value=r.first?r.thu:null;row.getCell(7).numFmt="#,##0";row.getCell(8).numFmt="#,##0";row.getCell(9).numFmt="#,##0";row.getCell(10).value=r.note||null;
+      if(LANE_RGB[r.lane])row.getCell(4).fill={type:"pattern",pattern:"solid",fgColor:{argb:LANE_RGB[r.lane]}}});
+    const T=b.getRow(tr);T.getCell(2).value="TỔNG CỘNG";["F","G","H","I"].forEach((c,k)=>{const x=T.getCell(6+k);x.value={formula:`SUM(${c}${f}:${c}${e})`};x.numFmt="#,##0"});T.font={bold:true}});
+  const buf=await wb.xlsx.writeBuffer(),u=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+  const a=document.createElement("a");a.href=u;a.download=`Tong-hop-${month}.xlsx`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast(`Đã xuất tổng hợp tháng ${ml}.`)}
 /* ---------- Người phụ trách ---------- */
 const nmClean=n=>String(n||"").replace(/^(?:\p{Extended_Pictographic}|\uFE0F|\u200D|\s)+/u,"");
 const msgWho=m=>{const p=S.people&&S.people[String(m.by||"").toLowerCase()];return nmClean((p&&p.n)||m.byName||m.by||"")};
@@ -5157,7 +5281,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-03d";
+const APP_VER="2026-12-03e";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
