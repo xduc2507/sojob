@@ -18,7 +18,7 @@ window.sojobTheme=function(v){var h=document.documentElement;try{if(v===undefine
 if(v==="light"||v==="dark")h.setAttribute("data-theme",v);else h.removeAttribute("data-theme");
 var c=v==="dark"?"#000000":v==="light"?"#F2F2F7":null;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m,i){if(!m.dataset.m)m.dataset.m=m.getAttribute("media")||"";if(c){m.setAttribute("content",c);m.removeAttribute("media")}else{m.setAttribute("content",i?"#000000":"#F2F2F7");if(m.dataset.m)m.setAttribute("media",m.dataset.m)}});return v};
 window.sojobTheme();</script>
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <!-- màn hình khởi động app trên iPhone / iPad (sáng / tối): hết chớp trắng lúc mở -->
 <link rel="apple-touch-startup-image" href="splash/1320x2868-l.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
 <link rel="apple-touch-startup-image" href="splash/1320x2868-d.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
@@ -61,7 +61,7 @@ window.sojobTheme();</script>
 <link rel="apple-touch-startup-image" href="splash/1488x2266-l.png" media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
 <link rel="apple-touch-startup-image" href="splash/1488x2266-d.png" media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com"><link rel="preconnect" href="https://identitytoolkit.googleapis.com"><link rel="preconnect" href="https://securetoken.googleapis.com">
-<link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=2">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="format-detection" content="telephone=no">
@@ -2264,6 +2264,11 @@ html[data-theme="dark"] .chat .m.tagme .tagme-l{color:#FFD45C!important}
 .sm-st{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
 .sm-st.st-ok{background:rgba(34,181,115,.15);color:#15824F}.sm-st.st-w{background:rgba(255,159,10,.18);color:#9A5B00}.sm-st.st-x{background:rgba(142,142,147,.2);color:var(--muted)}
 @media (max-width:780px){.sm-w{max-height:none}.sm-h .muted{display:none}}
+.msthint{display:flex;flex-direction:column;gap:6px;margin:2px 0 8px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);font-size:14px}
+.msthint .mh-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.msthint .mh-r .svi{width:16px;height:16px;margin-right:4px;vertical-align:-3px}
+html .msthint button[data-act="mstFwd"]{min-height:38px;padding:6px 14px!important;font-size:15px!important;font-weight:600;border-radius:10px!important;background:var(--surface)!important;color:var(--accent)!important;border:1px solid var(--accent)!important;box-shadow:none!important}
+html .msthint button[data-act="mstFwd"]:hover{background:var(--accent)!important;color:#fff!important}
+.msthint button small{opacity:.75;font-size:12px;font-weight:500;margin-left:4px}.msthint .mh-r>span{font-weight:600}
 </style>
 
 <header class="top">
@@ -2548,6 +2553,25 @@ function nextCode(){
 }
 function newId(){try{if(db)return db.collection("jobs").doc().id}catch(e){}return "j"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function tplTasks(type){return team()?[]:(S.tpl[type]||[]).map(t=>({text:t,done:false}))} // nhiều người dùng: đã thay checklist bằng khung Trao đổi
+/* tự nhận theo MST: học từ lô cũ cùng MST trong cùng sổ (gồm dòng nhập từ Excel tổng hợp tờ khai); chỉ điền ô đang trống */
+const mstKey=m=>{const d=String(m||"").replace(/\D/g,"");return d.length===10||d.length===13?d:""};
+function mstPast(j){const k=mstKey(j.mst);if(!k)return [];const mine=isMine(j);
+  return S.all.filter(x=>x.id!==j.id&&isMine(x)===mine&&mstKey(x.mst)===k).sort((a,b)=>String(jobDate(b)).localeCompare(String(jobDate(a)))||(b.createdAt||0)-(a.createdAt||0))}
+function mstFwds(P){const c={};P.forEach(x=>{const f=String(x.fwd||"").trim();if(f)c[f]=(c[f]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1])}
+function mstAuto(j){const P=mstPast(j);if(!P.length)return "";const did=[];
+  if(!String(j.fwd||"").trim()){const F=mstFwds(P);if(F.length===1){j.fwd=F[0][0];did.push("FWD "+j.fwd)}}
+  if(isMine(j)&&!(num(j.debitAmount)>0)&&!(num(j.cost)>0)){const k=kindOf(j),has=x=>num(x.debitAmount)>0||num(x.cost)>0;
+    const src=P.find(x=>has(x)&&(!k||kindOf(x)===k))||P.find(has);
+    if(src){if(num(src.debitAmount)>0){j.debitAmount=num(src.debitAmount);j.debitCurrency=src.debitCurrency||"VND";did.push("thu "+fmt(j.debitAmount,j.debitCurrency))}
+      if(num(src.cost)>0){j.cost=num(src.cost);did.push("chi "+fmt(j.cost,"VND"))}
+      if(num(src.debitAmount)>0||num(src.cost)>0)did.push("theo lô "+(src.code||dmy(jobDate(src))))}}
+  if(did.length){j.mstAuto={at:Date.now(),t:did.join(", ")};logH(j,{kind:"note",note:"Tự điền theo MST: "+j.mstAuto.t})}
+  return did.join(", ")}
+function mstAutoNow(j){const t=mstAuto(j);if(!t)return;queueSave(j);renderAll(true);toast("Tự điền theo MST: "+t+".")}
+function mstHint(j){const P=mstPast(j);if(!P.length)return "";const F=mstFwds(P);
+  const pick=!String(j.fwd||"").trim()&&F.length>1?`<div class="mh-r"><span>Khách này từng đi:</span>${F.slice(0,4).map(([f,n])=>`<button type="button" class="sm" data-act="mstFwd" data-v="${esc(f)}">${esc(f)} <small>${n} lô</small></button>`).join("")}</div>`:"";
+  const done=j.mstAuto&&j.mstAuto.t?`<div class="mh-r muted">${svi("okc")}Đã tự điền theo MST: ${esc(j.mstAuto.t)}. Sai thì sửa lại ô đó.</div>`:"";
+  return pick||done?`<div class="msthint">${pick}${done}</div>`:""}
 async function createJob(data){
   const j=Object.assign({
     code:nextCode(),title:"",fwd:"",company:"",contact:"",source:"Email",type:"Khác",mode:"",pol:"",pod:"",
@@ -2560,6 +2584,7 @@ async function createJob(data){
   if(!SERVICES.includes(j.service)){j.service="";j.svcPending=true}
   if(team()){j.createdBy=me();j.createdByName=window.SOJOB_USER||me();j.shared=!mineOn();if(!j.assignee){j.assignee=me();j.assigneeName=window.SOJOB_USER||me()}}
   logH(j,{kind:"create",to:j.status});
+  if(j.source!=="Excel")try{const t=mstAuto(j);if(t)setTimeout(()=>toast("Tự điền theo MST: "+t+"."),900)}catch(e){} // nhập Excel cũ: giữ nguyên thu/chi của từng dòng
   let cut=0;while((j.images||[]).length&&jobBytes(j)>JOB_MAX){j.images.pop();cut++}
   if(cut)setTimeout(()=>toast(`Bỏ bớt ${cut} ảnh cuối vì job vượt giới hạn 1 MB. Ảnh nhiều nên để OneDrive rồi gắn link.`),600);
   j.id=newId();
@@ -3611,6 +3636,9 @@ async function manualJob(status){if(!canEdit()){viewWarn();return}
   document.body.appendChild(d);
   const f=d.querySelector("form");
   if(pre){const known1=S.jobs.some(j=>j.fwd===pre);f.querySelector(`[name="${known1?"fwd":"company"}"]`).value=pre}
+  f.querySelector("[name=mst]").addEventListener("input",e=>{const fi=f.querySelector("[name=fwd]");if(fi.value.trim()&&!fi.dataset.auto)return;
+    const F=mstFwds(mstPast({id:"",mst:e.target.value,shared:!mineOn(),createdBy:me()}));
+    if(F.length===1){fi.value=F[0][0];fi.dataset.auto="1";fi.title="Tự nhận theo MST ("+F[0][1]+" lô cũ)"}else if(fi.dataset.auto){fi.value="";delete fi.dataset.auto;fi.title=""}});
   const chips=()=>{const hq=st.service&&st.service!=="VC",vc=st.service&&st.service!=="HQ";
     d.querySelector("#mj-chips").innerHTML=`<div class="row1"><b>Dịch vụ</b>${chips2("service",SERVICES,st.service,SVC_LB)}</div>
       ${hq?`<div class="row1"><b>Hàng</b>${chips2("hang",["Nhập khẩu","Xuất khẩu"],st.hang)}</div>`:""}
@@ -3715,7 +3743,7 @@ async function mstFindJob(j,force,btn){const m=String(j.mst||"").replace(/[^\d-]
     if(force)toast(`Đã lấy theo MST ${m}: ${x.name}${/ngừng|đóng|giải thể/i.test(x.status||"")?" · ⚠ "+x.status:""}`)}
   catch(er){if(force)toast("Chưa tra được MST: "+(er.message||er))}
   finally{if(btn&&btn.isConnected){btn.disabled=false;btn.innerHTML=svi("search")+"Tra MST"}}}
-D.addEventListener("change",e=>{if(e.target.dataset.f!=="mst")return;const j=cur();if(j)setTimeout(()=>mstFindJob(j,false),300)});
+D.addEventListener("change",e=>{if(e.target.dataset.f!=="mst")return;const j=cur();if(j)setTimeout(()=>{mstAutoNow(j);mstFindJob(j,false)},300)});
 D.addEventListener("change",e=>{const t=e.target;if(t.dataset.f!=="tkNo")return;const j=cur();if(!j)return;
   const v=String(t.value).replace(/\D/g,"");if(/^\d{11}$/.test(v)){t.value=v+"0";j.tkNo=v+"0";queueSave(j);toast("Số tờ khai 11 số: đã thêm số 0 ở cuối (bản gốc). Bấm Kiểm tra trạng thái để dò lần sửa mới nhất.")}});
 const LISTF=["vehicle","yard","cbm","title","fwd","company","deadline","priority","type","mode","pol","pod","debitAmount","debitCurrency","service","blocker","bl","cont","lane","deposit","tkNo","truck","carrier","cargo"];
@@ -3798,6 +3826,7 @@ D.addEventListener("click",e=>{
   if(a==="fillPrices"){let n=0;(j.quote||[]).forEach(q=>{if(num(q.price)>0)return;const h=lastPrice(q.name,groupKey(j),j.id);if(h){q.price=h.price;q.currency=h.currency;if(!q.unit)q.unit=h.unit;n++}});
     if(n){queueSave(j);renderDetail(true)}toast(n?`Đã điền giá cũ cho ${n} dòng. Kiểm tra lại trước khi gửi.`:"Không có dòng nào (đơn giá = 0) tìm được giá cũ cùng tên.")}
   if(a==="mstFind"){mstFindJob(j,true,b);return}
+  if(a==="mstFwd"){j.fwd=b.dataset.v;logH(j,{kind:"note",note:"Chọn FWD theo MST: "+j.fwd});queueSave(j);renderAll(true);return}
   if(a==="mstUseName"){if(j.custName){j.company=j.custName;queueSave(j);renderAll(true);toast("Đã đổi tên công ty theo đăng ký thuế.")}return}
   if(a==="copyQuote"){copy(quoteText(j));if(!j.quoteSentAt){j.quoteSentAt=TODAY();if(j.status===STAGES[0])setStatus(j,"Báo giá","auto","Copy báo giá");queueSave(j);renderSide();renderMain();syncStages(j)}}
   if(a==="copyBrief")copy(briefText(j));
@@ -3938,6 +3967,7 @@ ${text.slice(0,12000)||"(không có, chỉ có ảnh)"}`,{images:files,maxImages
       ks.forEach(k=>{j[k]=m.body.querySelector(`input[data-v="${k}"]`).value.trim()});
       if(j.svcPending){const h=ks.some(k=>["tkNo","lane","bl","mst"].includes(k)),v=ks.some(k=>["truck","yard","vehicle","cbm"].includes(k));if(h||v){delete j.svcPending;j.service=h&&v?"HQ+VC":h?"HQ":"VC";if(j.service!=="HQ"&&!j.vehicle)j.vehicle="Xe cont";if(j.type==="Khác")j.type=j.service==="VC"?"Vận chuyển":"Khai HQ nhập";if(!(j.tasks||[]).length)j.tasks=tplTasks(j.type)}}
       logH(j,{kind:"note",note:"Tự điền "+ks.map(k=>LOTF[k]).join(", ")});
+      if(ks.includes("mst")){const t=mstAuto(j);if(t)setTimeout(()=>toast("Tự điền theo MST: "+t+"."),600)}
       if(text.trim()&&!j.raw)j.raw=text.trim().slice(0,6000);
       queueSave(j);renderAll(true);b.disabled=true;b.textContent="Đã điền "+ks.length+" ô";
       if(keep&&files.length&&assets)srcAddFiles(j,files);
@@ -4004,7 +4034,7 @@ function lotSec(j){
   const hqBlk=`
     ${OPT_OPEN===j.id&&["Khai HQ nhập","Khai HQ xuất"].includes(j.type)?`<div class="row1"><b>Tuỳ chọn</b><div class="chips2 chk" role="group">${CHECKS.map(([k,l,ic,fee])=>{const on=(j.checks||[]).includes(k);return `<button type="button" class="${on?"on":""}" title="${fee.slice(4)}" data-set="chk" data-v="${k}" aria-pressed="${on}">${on?svi("ok"):svi(ic)}${l}</button>`}).join("")}${j.type==="Khai HQ xuất"||j.coNeed==="Có"?`<button type="button" class="${j.coNeed==="Có"?"on":""}" title="Xin C/O" data-set="coNeed" data-v="Có" aria-pressed="${j.coNeed==="Có"}">${j.coNeed==="Có"?svi("ok"):svi("co")}C/O</button>`:""}</div></div>`:""}
     ${tkCard(j)}
-    ${mstInfo(j)}
+    ${mstInfo(j)}${mstHint(j)}
     ${j.coNeed==="Có"?`<div class="sub">Xin C/O</div><div class="row1"><b>Form</b>${chips2("coForm",CO_FORMS,j.coForm||"")}</div>
     <div class="g2">${LF("coNo","Số C/O",j.coNo,"Số trên C/O")}${LF("coDate","Ngày cấp C/O",j.coDate,"","","date")}</div>
     <div class="row1"><b>Tình trạng</b>${chips2("coStatus",["Đang làm hồ sơ","Đã nộp","Đã cấp"],j.coStatus||"")}</div>`:""}`;
@@ -4215,7 +4245,7 @@ function chatNotify(){
 /* banner thông báo kiểu iPhone: rơi từ trên xuống, xếp chồng, vuốt lên (hoặc ✕) để tắt, tự kéo lên sau 15 giây */
 function popOut(c){if(!c||c._out)return;c._out=1;if(!iosOn()||iosCalm()){c.remove();return}c.classList.add("out");setTimeout(()=>c.remove(),340)}
 function popBanner(c,{title,sub,msg}){
-  c.innerHTML=`<button class="cpop-x" aria-label="Đóng">✕</button><div class="ib"><img class="ib-ic" src="icon-192.png?v=2" alt=""><div class="ib-c"><div class="ib-t"><b>${esc(title)}</b><time>bây giờ</time></div>${sub?`<div class="ib-s">${esc(sub)}</div>`:""}<div class="ib-m">${emoIc(esc(msg||""))}</div></div></div>`;
+  c.innerHTML=`<button class="cpop-x" aria-label="Đóng">✕</button><div class="ib"><img class="ib-ic" src="icon-192.png?v=3" alt=""><div class="ib-c"><div class="ib-t"><b>${esc(title)}</b><time>bây giờ</time></div>${sub?`<div class="ib-s">${esc(sub)}</div>`:""}<div class="ib-m">${emoIc(esc(msg||""))}</div></div></div>`;
   let y0=null,dy=0;
   c.addEventListener("pointerdown",e=>{if(e.target.closest(".cpop-x"))return;y0=e.clientY;dy=0;c.style.transition="none"});
   c.addEventListener("pointermove",e=>{if(y0==null)return;dy=e.clientY-y0;if(Math.abs(dy)>4){c.style.transform=`translateY(${dy<0?dy:dy*.25}px)`;c.style.opacity=dy<0?String(Math.max(0,1+dy/120)):""}});
@@ -5287,7 +5317,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-03g";
+const APP_VER="2026-12-03i";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
