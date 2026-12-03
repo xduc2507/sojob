@@ -2286,6 +2286,8 @@ html[data-theme="dark"] .chat .m.tagme .tagme-l{color:#FFD45C!important}
 html .msthint button[data-act="mstFwd"]{min-height:38px;padding:6px 14px!important;font-size:15px!important;font-weight:600;border-radius:10px!important;background:var(--surface)!important;color:var(--accent)!important;border:1px solid var(--accent)!important;box-shadow:none!important}
 html .msthint button[data-act="mstFwd"]:hover{background:var(--accent)!important;color:#fff!important}
 .msthint button small{opacity:.75;font-size:12px;font-weight:500;margin-left:4px}.msthint .mh-r>span{font-weight:600}
+.sm-c{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:6px;font-size:11px;font-weight:700;background:var(--accent-soft);color:var(--accent);vertical-align:1px}
+.sm-book{margin-right:6px}
 </style>
 
 <header class="top">
@@ -2477,13 +2479,13 @@ const SPACE_LS="sojob.space";
 /* Việc riêng có khoá: hỏi mật khẩu khi vào, tự khoá sau 10 phút không dùng. Chỉ lưu mã băm, không lưu mật khẩu. */
 const LOCK_SALT="sojob-mine-v1",LOCK_HASH="d6c57a2ad5c3b29c4089878e7c8823ecc53cd4cb1dfcb9476d3086d50901c39e",LOCK_TTL=10*60*1000,LOCK_SS="sojob.mineUntil";
 let mineUntil=(()=>{try{return +(sessionStorage.getItem(LOCK_SS)||0)}catch(e){return 0}})();
-const mineOpen=()=>Date.now()<mineUntil;
+const mineOpen=()=>true; // 2026-12-03: Đức bỏ mật khẩu Việc riêng — vào thẳng, không tự khoá (vẫn chỉ tài khoản chủ sổ thấy)
 function touchMine(){mineUntil=Date.now()+LOCK_TTL;try{sessionStorage.setItem(LOCK_SS,String(mineUntil))}catch(e){}}
 function lockMine(){mineUntil=0;try{sessionStorage.removeItem(LOCK_SS)}catch(e){}}
 async function pinHash(p){const te=new TextEncoder(),k=await crypto.subtle.importKey("raw",te.encode(p),"PBKDF2",false,["deriveBits"]);
   const b=await crypto.subtle.deriveBits({name:"PBKDF2",salt:te.encode(LOCK_SALT),iterations:200000,hash:"SHA-256"},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function unlockMine(){
-  if(mineOpen()){touchMine();return true}
+  if(mineOpen()){touchMine();return true} // luôn mở: phần hỏi mật khẩu bên dưới không còn chạy
   for(let tries=0;tries<3;tries++){
     const v=await ask({title:"🔒 Việc riêng",text:tries?"Sai mật khẩu, nhập lại.":"Nhập mật khẩu để mở Việc riêng.",ok:"Mở",fields:[{id:"pw",label:"Mật khẩu",type:"password",required:true}]});
     if(!v)return false;
@@ -4498,7 +4500,7 @@ const qtyOf=j=>{if(j.qty!==undefined&&j.qty!==null&&String(j.qty).trim()!=="")re
 const tkState=j=>j.status===FAIL||j.failReason==="Huỷ tờ khai"?"HỦY":(!isOpen(j.status)||stIdx(j.status)>stIdx("Kiểm hóa"))?"TQ":"Chưa TQ";
 const monthlyOf=j=>{if(num(j.monthly)>0)return num(j.monthly);if(j.doer!=="CHUNG THÁNG")return 0;const q=qtyOf(j);return MONTHLY_FEE*(kindOf(j)==="LCL"?1:(num(q)||1))};
 function sumRows(month){
-  const js=S.jobs.filter(j=>isMine(j)&&String(jobDate(j)).startsWith(month)).sort((a,b)=>jobDate(a).localeCompare(jobDate(b))||String(a.code||"").localeCompare(String(b.code||"")));
+  const js=sumPool().filter(j=>String(jobDate(j)).startsWith(month)).sort((a,b)=>jobDate(a).localeCompare(jobDate(b))||String(a.code||"").localeCompare(String(b.code||"")));
   const R=[];
   js.forEach(j=>{const raw=String(j.tkNo||"").trim();if(!raw)return; // chỉ job đã có số tờ khai
     const tks=raw.match(/\d{12}/g)||[raw];
@@ -4513,7 +4515,7 @@ function renderSum(el){
   if(S.sumMode==="kh"){renderCust(el);return}
   const sw0=el.querySelector(".sm-w"),scr=sw0&&el.dataset.v==="sum"&&el.dataset.sk===S.sumMonth+"|"+S.sumFwd?[sw0.scrollTop,sw0.scrollLeft]:null;
   const ml=m=>m.slice(5)+"/"+m.slice(0,4),now=TODAY().slice(0,7);
-  const months=[...new Set(S.jobs.filter(j=>isMine(j)&&String(j.tkNo||"").trim()).map(j=>String(jobDate(j)).slice(0,7)))].filter(Boolean);if(!months.includes(now))months.push(now);months.sort().reverse();
+  const months=[...new Set(sumPool().filter(j=>String(j.tkNo||"").trim()).map(j=>String(jobDate(j)).slice(0,7)))].filter(Boolean);if(!months.includes(now))months.push(now);months.sort().reverse();
   if(!S.sumMonth||!months.includes(S.sumMonth))S.sumMonth=now;
   const all0=sumRows(S.sumMonth),all=S.sumMst?all0.filter(r=>(custMst(r.j)||String(r.j.company||"").trim().toUpperCase())===S.sumMst):all0,G=sumByFwd(all),R=S.sumFwd?all.filter(r=>(r.fwd||"(chưa ghi)")===S.sumFwd):all,t=sumTot(R),v=x=>x?fmt(x,"VND"):"",i=months.indexOf(S.sumMonth);
   const hqL=[...new Set(HQ_LIST.concat(S.jobs.map(j=>String(j.hqOfficer||"").trim()).filter(Boolean)))];
@@ -4523,7 +4525,7 @@ function renderSum(el){
   el.innerHTML=`<div class="rp sm"><div class="rp-h sm-h">${sumModeHtml()}
       <div class="sm-mon"><button class="ghost" data-smm="-1" ${i>=months.length-1?"disabled":""} aria-label="Tháng trước">‹</button><select id="smMonth" aria-label="Chọn tháng">${months.map(m=>`<option value="${m}"${m===S.sumMonth?" selected":""}>Tháng ${ml(m)}</option>`).join("")}</select><button class="ghost" data-smm="1" ${i<=0?"disabled":""} aria-label="Tháng sau">›</button></div>
       <button class="primary" id="smXlsx">${ic("xlsx")}Xuất Excel tháng</button>${S.sumMst?`<span class="sm-mst">Khách: <b>${esc((all[0]&&all[0].company)||S.sumMst)}</b><button class="ghost" data-smst-x="1" aria-label="Bỏ lọc khách">✕</button></span>`:""}
-      <span class="muted">Việc riêng · mỗi tờ khai 1 dòng · job có số tờ khai mới vào bảng · bấm ô để sửa</span></div>
+      <span class="muted">${S.sumBook==="team"?"Sổ chung":S.sumBook==="mine"?"Việc riêng":"Sổ chung + Việc riêng"} · mỗi tờ khai 1 dòng · job có số tờ khai mới vào bảng · bấm ô để sửa</span></div>
     <div class="rp-k sm-k">
       <div><b>${t.n}</b><span>tờ khai${S.sumFwd?" · "+esc(S.sumFwd):""}</span><small>${R.filter(r=>r.state==="TQ").length} TQ · ${R.filter(r=>r.state==="Chưa TQ").length} chưa TQ</small></div>
       <div><b>${fmt(t.thu,"VND")}</b><span>tổng thu</span><small>chi ${fmt(t.chi,"VND")}</small></div>
@@ -4534,7 +4536,7 @@ function renderSum(el){
     <datalist id="smHq">${hqL.map(h=>`<option value="${esc(h)}">`).join("")}</datalist>
     <div class="qwrap sm-w"><table class="rp-t sm-t"><thead><tr><th>Ngày</th><th>Công ty</th><th>MST</th><th>Số tờ khai</th><th>FWD</th><th>Loại</th><th class="num">SL</th><th class="num">Thu</th><th class="num">Chi</th><th>HQ</th><th>Tình trạng</th><th>Thực hiện</th><th class="num">Chung tháng</th><th>Ghi chú</th></tr></thead><tbody>
       ${R.map(r=>`<tr class="${r.huy?"huy":""}${r.first?"":" sub"}">
-        <td class="nw">${esc(dmy(r.date))}</td><td class="co" title="${esc(r.company)}">${esc(r.company)}</td><td class="mono nw">${esc(r.mst)}</td>
+        <td class="nw">${esc(dmy(r.date))}</td><td class="co" title="${esc(r.company)}">${isMine(r.j)?"":'<span class="sm-c" title="Job Sổ chung">Chung</span>'}${esc(r.company)}</td><td class="mono nw">${esc(r.mst)}</td>
         <td class="mono nw"><button class="sm-tk ln-${r.lane==="Xanh"?"g":r.lane==="Vàng"?"y":r.lane==="Đỏ"?"r":"0"}" data-smopen="${esc(r.j.id)}" title="Mở job ${esc(r.j.code||"")}${r.lane?" · luồng "+esc(r.lane.toLowerCase()):""}">${esc(r.tk||"(chưa có số)")}</button></td>
         <td class="nw">${esc(r.fwd)}</td><td>${esc(r.kind)}</td>
         <td class="num">${ed(r,"qty",r.qty,"")}</td><td class="num">${ed(r,"debitAmount",v(r.thu),"0","mn")}</td><td class="num">${ed(r,"cost",v(r.chi),"0","mn")}</td>
@@ -4603,9 +4605,9 @@ function custFrom(r){const t=TODAY(),y=+t.slice(0,4),m=+t.slice(5,7);
   if(r==="y")return y+"-01";return y+"-06"}
 function custData(){
   const from=custFrom(S.custRange),D=S.custDoer,first={};
-  S.jobs.forEach(j=>{if(!isMine(j))return;const k=custMst(j)||String(j.company||"").trim().toUpperCase();if(!k)return;const d=String(jobDate(j));if(!first[k]||d<first[k])first[k]=d});
+  sumPool().forEach(j=>{const k=custMst(j)||String(j.company||"").trim().toUpperCase();if(!k)return;const d=String(jobDate(j));if(!first[k]||d<first[k])first[k]=d});
   const by={};
-  S.jobs.forEach(j=>{if(!isMine(j))return;const mst=custMst(j),k=mst||String(j.company||"").trim().toUpperCase();if(!k)return;
+  sumPool().forEach(j=>{const mst=custMst(j),k=mst||String(j.company||"").trim().toUpperCase();if(!k)return;
     const d=String(jobDate(j));if(d.slice(0,7)<from)return;if(D&&(j.doer||"")!==D)return;
     const fw=fwdKey(j.fwd)||"(chưa ghi FWD)",key=fw+"|"+k,huy=tkState(j)==="HỦY",raw=String(j.tkNo||"").trim(),ntk=huy||!raw?0:((raw.match(/\d{12}/g)||[raw]).length);
     const c=by[key]=by[key]||{fw,k,mst,company:"",last:"",n:0,tk:0,thu:0,chi:0,r:0,tuan:0,monthly:0,kinds:{}};
@@ -4624,7 +4626,8 @@ function custData(){
   const lim=new Date(Date.now()-60*864e5).toISOString().slice(0,10);
   T.moi=new Set(C.filter(c=>c.isNew).map(c=>c.k)).size;T.cu=new Set(C.filter(c=>lastK[c.k]<lim).map(c=>c.k)).size;
   C.forEach(c=>c.old=lastK[c.k]<lim);return {from,G,T,lim}}
-function sumModeHtml(){return `<div class="sm-mode" role="group" aria-label="Kiểu xem"><button class="${S.sumMode==="kh"?"":"on"}" data-smode="tk">Theo tờ khai</button><button class="${S.sumMode==="kh"?"on":""}" data-smode="kh">Theo khách</button></div>`}
+const sumPool=()=>S.all.filter(j=>S.sumBook==="team"?!isMine(j):S.sumBook==="mine"?isMine(j):true); // Tổng hợp: cả Sổ chung và Việc riêng (tab chỉ hiện ở Việc riêng, chủ sổ)
+function sumModeHtml(){return `<div class="sm-mode sm-book" role="group" aria-label="Sổ"><button class="${!S.sumBook||S.sumBook==="all"?"on":""}" data-smb="all">Cả hai</button><button class="${S.sumBook==="team"?"on":""}" data-smb="team">Chung</button><button class="${S.sumBook==="mine"?"on":""}" data-smb="mine">Riêng</button></div><div class="sm-mode" role="group" aria-label="Kiểu xem"><button class="${S.sumMode==="kh"?"":"on"}" data-smode="tk">Theo tờ khai</button><button class="${S.sumMode==="kh"?"on":""}" data-smode="kh">Theo khách</button></div>`}
 function renderCust(el){
   const {from,G,T,lim}=custData(),v=x=>x?fmt(x,"VND"):"",ml=m=>m.slice(5)+"/"+m.slice(0,4);
   const sw0=el.querySelector(".sm-w"),scr=sw0&&el.dataset.v==="kh"?[sw0.scrollTop,sw0.scrollLeft]:null;el.dataset.v="kh";
@@ -4632,7 +4635,7 @@ function renderCust(el){
   el.innerHTML=`<div class="rp sm"><div class="rp-h sm-h">${sumModeHtml()}
       <div class="sm-fw" role="group" aria-label="Kỳ">${CUST_RANGES.map(([k,l])=>`<button class="${S.custRange===k?"on":""}" data-crange="${k}">${l}</button>`).join("")}</div>
       <button class="primary" id="custXlsx">${ic("xlsx")}Xuất Excel</button>
-      <span class="muted">Việc riêng · từ ${ml(from)} · mỗi khách 1 dòng, nhóm theo FWD</span></div>
+      <span class="muted">${S.sumBook==="team"?"Sổ chung":S.sumBook==="mine"?"Việc riêng":"Chung + Riêng"} · từ ${ml(from)} · mỗi khách 1 dòng, nhóm theo FWD</span></div>
     <div class="sm-fw" role="group" aria-label="Thực hiện — trả tiền cho ai">${doer.map(([k,l])=>`<button class="${S.custDoer===k?"on":""}" data-cdoer="${k}">${l}</button>`).join("")}</div>
     <div class="rp-k sm-k">
       <div><b>${T.kh}</b><span>khách</span><small>${T.moi} khách mới · ${T.cu} khách quá 60 ngày chưa có lô</small></div>
@@ -4651,10 +4654,11 @@ function renderCust(el){
 }
 document.addEventListener("click",e=>{if(S.view!=="sum")return;const el=$("#content");
   const m=e.target.closest("[data-smode]");if(m){S.sumMode=m.dataset.smode;renderSum(el);return}
+  const bk=e.target.closest("[data-smb]");if(bk){S.sumBook=bk.dataset.smb;S.sumFwd="";renderSum(el);return}
   const r=e.target.closest("[data-crange]");if(r){S.custRange=r.dataset.crange;renderSum(el);return}
   const d=e.target.closest("[data-cdoer]");if(d){S.custDoer=d.dataset.cdoer;renderSum(el);return}
   const g=e.target.closest("tr.kh-g[data-cfw]");if(g){const k=g.dataset.cfw;S.custClosed.has(k)?S.custClosed.delete(k):S.custClosed.add(k);renderSum(el);return}
-  const n=e.target.closest("[data-cmst]");if(n){const k=n.dataset.cmst,js=S.jobs.filter(j=>isMine(j)&&(custMst(j)||String(j.company||"").trim().toUpperCase())===k&&String(j.tkNo||"").trim()).map(j=>String(jobDate(j)).slice(0,7)).sort();
+  const n=e.target.closest("[data-cmst]");if(n){const k=n.dataset.cmst,js=sumPool().filter(j=>(custMst(j)||String(j.company||"").trim().toUpperCase())===k&&String(j.tkNo||"").trim()).map(j=>String(jobDate(j)).slice(0,7)).sort();
     S.sumMst=k;S.sumFwd="";if(js.length)S.sumMonth=js[js.length-1];S.sumMode="tk";renderSum(el);return}
   if(e.target.closest("[data-smst-x]")){S.sumMst="";renderSum(el)}});
 async function custXlsx(){
@@ -5424,7 +5428,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-03j";
+const APP_VER="2026-12-03k";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
