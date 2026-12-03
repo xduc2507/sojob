@@ -2522,7 +2522,7 @@ function saveJob(path,id,getBody,delay=500){
       .finally(()=>{if(!timers[path])dirty.delete(path)});
   },delay);
 }
-function queueSave(j,chatOnly){if(!canEdit()&&!chatOnly){viewWarn();return}j.updatedAt=Date.now();saveJob("jobs/"+j.id,j.id,()=>body(j))}
+function queueSave(j,chatOnly){if(!canEdit()&&!chatOnly){viewWarn();return}j.updatedAt=Date.now();saveJob("jobs/"+j.id,j.id,()=>body(j));if(!chatOnly&&S.view==="sum")sumLive()}
 function saveTpl(){saveDoc("meta/templates",()=>({byType:S.tpl,stall:S.stall,stallV2:true}),700)}
 function partnerOf(name){const k=slug(name);
   if(mineOn())return S.pMine[k]||(S.pMine[k]=Object.assign({name,phone:"",email:"",note:""},JSON.parse(JSON.stringify(S.partners[k]||{}))));
@@ -4460,7 +4460,10 @@ function sumRows(month){
   return R}
 function sumTot(R){const t={n:R.length,thu:0,chi:0,monthly:0,tuan:0};R.forEach(r=>{t.thu+=r.thu;t.chi+=r.chi;t.monthly+=r.monthly;if(r.doer==="Tuấn")t.tuan++});t.lai=t.thu-t.chi;return t}
 function sumByFwd(R){const by={};R.forEach(r=>{const k=r.fwd||"(chưa ghi)";const g=by[k]=by[k]||{k,n:0,thu:0,chi:0,monthly:0};g.n++;g.thu+=r.thu;g.chi+=r.chi;g.monthly+=r.monthly});return Object.values(by).sort((a,b)=>b.n-a.n)}
+// sửa job ở phiếu / Quy trình / Kiểm tra trạng thái → bảng Tổng hợp đang mở vẽ lại ngay (gộp nhiều lần lưu, không vẽ khi đang gõ trong bảng)
+let sumLiveT=0;function sumLive(){clearTimeout(sumLiveT);sumLiveT=setTimeout(()=>{const el=$("#content"),a=document.activeElement;if(S.view!=="sum"||!el||(a&&a.closest&&a.closest("#content .sm-t")))return;renderSum(el)},250)}
 function renderSum(el){
+  const sw0=el.querySelector(".sm-w"),scr=sw0&&el.dataset.v==="sum"&&el.dataset.sk===S.sumMonth+"|"+S.sumFwd?[sw0.scrollTop,sw0.scrollLeft]:null;
   const ml=m=>m.slice(5)+"/"+m.slice(0,4),now=TODAY().slice(0,7);
   const months=[...new Set(S.jobs.filter(j=>isMine(j)&&String(j.tkNo||"").trim()).map(j=>String(jobDate(j)).slice(0,7)))].filter(Boolean);if(!months.includes(now))months.push(now);months.sort().reverse();
   if(!S.sumMonth||!months.includes(S.sumMonth))S.sumMonth=now;
@@ -4495,6 +4498,8 @@ function renderSum(el){
   el.querySelectorAll("[data-smm]").forEach(b=>b.onclick=()=>{const k=months.indexOf(S.sumMonth)-(+b.dataset.smm);if(months[k]){S.sumMonth=months[k];S.sumFwd="";renderSum(el)}});
   el.querySelectorAll("[data-smf]").forEach(b=>b.onclick=()=>{S.sumFwd=b.dataset.smf;renderSum(el)});
   el.querySelector("#smXlsx").onclick=()=>sumXlsx(S.sumMonth);
+  el.dataset.sk=S.sumMonth+"|"+S.sumFwd;
+  if(scr){const sw=el.querySelector(".sm-w");if(sw){sw.scrollTop=scr[0];sw.scrollLeft=scr[1]}}
   if(keep){const x=el.querySelector(`[data-sf="${keep[0]}"][data-sid="${CSS.escape(keep[1]||"")}"]`);if(x)x.focus()}
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-smopen]");if(!b)return;openJobAny(b.dataset.smopen)});
@@ -5282,7 +5287,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-03f";
+const APP_VER="2026-12-03g";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
