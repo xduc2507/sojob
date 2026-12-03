@@ -2289,15 +2289,28 @@ html .msthint button[data-act="mstFwd"]:hover{background:var(--accent)!important
 .sm-c{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:6px;font-size:11px;font-weight:700;background:var(--accent-soft);color:var(--accent);vertical-align:1px}
 .sm-book{margin-right:6px}
 /* Tổng hợp: cột cố định, ô số gọn; phần dư dồn cho Công ty và Ghi chú */
-.sm-t{table-layout:fixed;width:100%;min-width:1400px}
-.sm-t th:nth-child(14){width:220px}
-.sm-t th:nth-child(1){width:78px}.sm-t th:nth-child(3){width:108px}.sm-t th:nth-child(4){width:132px}.sm-t th:nth-child(5){width:80px}.sm-t th:nth-child(6){width:60px}.sm-t th:nth-child(7){width:64px}.sm-t th:nth-child(8){width:110px}.sm-t th:nth-child(9){width:110px}.sm-t th:nth-child(10){width:100px}.sm-t th:nth-child(11){width:88px}.sm-t th:nth-child(12){width:118px}.sm-t th:nth-child(13){width:96px}
-.sm-t td.co{max-width:none!important;min-width:0!important}
-.sm-t td{overflow:hidden;text-overflow:ellipsis}
+.sm-t:not(.kh-t){table-layout:fixed;width:100%;min-width:1400px}
+.sm-t:not(.kh-t) th:nth-child(14){width:220px}
+.sm-t:not(.kh-t) th:nth-child(1){width:78px}.sm-t:not(.kh-t) th:nth-child(3){width:108px}.sm-t:not(.kh-t) th:nth-child(4){width:152px}.sm-t:not(.kh-t) th:nth-child(5){width:80px}.sm-t:not(.kh-t) th:nth-child(6){width:60px}.sm-t:not(.kh-t) th:nth-child(7){width:64px}.sm-t:not(.kh-t) th:nth-child(8){width:132px}.sm-t:not(.kh-t) th:nth-child(9){width:132px}.sm-t:not(.kh-t) th:nth-child(10){width:132px}.sm-t:not(.kh-t) th:nth-child(11){width:88px}.sm-t:not(.kh-t) th:nth-child(12){width:118px}.sm-t:not(.kh-t) th:nth-child(13){width:96px}
+.sm-t:not(.kh-t) td.co{max-width:none!important;min-width:0!important}
+.sm-t:not(.kh-t) td{overflow:hidden;text-overflow:ellipsis}
 html .sm-t .sm-in{min-width:0!important;width:100%;background:rgba(118,118,128,.07)!important;border:1px solid transparent!important;box-shadow:none!important;border-radius:8px!important;min-height:34px}
 html .sm-t .sm-in:hover{border-color:var(--line)!important}
 html .sm-t .sm-in:focus{border-color:var(--accent)!important;background:var(--surface)!important}
 html .sm-t select.sm-in{padding-right:22px}
+/* Theo khách: tên khách hiện đủ, cột số không cắt */
+.kh-t{width:100%}
+.kh-t td.co{min-width:300px!important;max-width:420px!important}
+.kh-t td.num,.kh-t th.num{white-space:nowrap;min-width:64px}
+.sm-t:not(.kh-t) td.co{white-space:normal!important;line-height:1.3}
+.sm-t:not(.kh-t) td.co{display:table-cell}
+.sm-t:not(.kh-t) td.co>.co-n{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sm-tk{white-space:nowrap}
+/* Tổng hợp chế độ tối: nhãn tình trạng đọc được */
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .sm-st.st-w{color:#FFB340}html:not([data-theme="light"]) .sm-st.st-ok{color:#4ADE80}html:not([data-theme="light"]) .kh-b.new{color:#4ADE80}}
+html[data-theme="dark"] .sm-st.st-w{color:#FFB340}html[data-theme="dark"] .sm-st.st-ok{color:#4ADE80}html[data-theme="dark"] .kh-b.new{color:#4ADE80}
+.kh-t .kh-n{max-width:calc(100% - 60px);white-space:normal;display:inline;-webkit-line-clamp:2}
+.kh-t td.co{white-space:normal!important;line-height:1.35}
 </style>
 
 <header class="top">
@@ -4546,7 +4559,7 @@ function renderSum(el){
     <datalist id="smHq">${hqL.map(h=>`<option value="${esc(h)}">`).join("")}</datalist>
     <div class="qwrap sm-w"><table class="rp-t sm-t"><thead><tr><th>Ngày</th><th>Công ty</th><th>MST</th><th>Số tờ khai</th><th>FWD</th><th>Loại</th><th class="num">SL</th><th class="num">Thu</th><th class="num">Chi</th><th>HQ</th><th>Tình trạng</th><th>Thực hiện</th><th class="num">Chung tháng</th><th>Ghi chú</th></tr></thead><tbody>
       ${R.map(r=>`<tr class="${r.huy?"huy":""}${r.first?"":" sub"}">
-        <td class="nw">${esc(dmy(r.date))}</td><td class="co" title="${esc(r.company)}">${isMine(r.j)?"":'<span class="sm-c" title="Job Sổ chung">Chung</span>'}${esc(r.company)}</td><td class="mono nw">${esc(r.mst)}</td>
+        <td class="nw">${esc(dmy(r.date))}</td><td class="co" title="${esc(r.company)}"><span class="co-n">${isMine(r.j)?"":'<span class="sm-c" title="Job Sổ chung">Chung</span>'}${esc(r.company)}</span></td><td class="mono nw">${esc(r.mst)}</td>
         <td class="mono nw"><button class="sm-tk ln-${r.lane==="Xanh"?"g":r.lane==="Vàng"?"y":r.lane==="Đỏ"?"r":"0"}" data-smopen="${esc(r.j.id)}" title="Mở job ${esc(r.j.code||"")}${r.lane?" · luồng "+esc(r.lane.toLowerCase()):""}">${esc(r.tk||"(chưa có số)")}</button></td>
         <td class="nw">${esc(r.fwd)}</td><td>${esc(r.kind)}</td>
         <td class="num">${ed(r,"qty",r.qty,"")}</td><td class="num">${ed(r,"debitAmount",v(r.thu),"0","mn")}</td><td class="num">${ed(r,"cost",v(r.chi),"0","mn")}</td>
@@ -4657,7 +4670,7 @@ function renderCust(el){
     <div class="qwrap sm-w"><table class="rp-t sm-t kh-t"><thead><tr><th>Công ty</th><th>MST</th><th class="num">Tờ khai</th><th class="num">Lô</th><th class="num">Thu</th><th class="num">Chi</th><th class="num">Lãi</th><th class="num">R</th><th class="num">Tuấn</th><th class="num">Trả Tuấn</th><th class="num">Chung tháng</th><th>Lô gần nhất</th><th>Loại</th></tr></thead><tbody>
       ${G.map(g=>{const cl=S.custClosed.has(g.fw);return `<tr class="kh-g" data-cfw="${esc(g.fw)}"><td colspan="2"><span class="kh-car">${cl?"▸":"▾"}</span>${esc(g.fw)} <small class="muted">${g.C.length} khách</small></td><td class="num">${g.tk}</td><td class="num">${g.n}</td><td class="num">${v(g.thu)}</td><td class="num">${v(g.chi)}</td><td class="num">${v(g.lai)}</td><td class="num">${g.r||""}</td><td class="num">${g.tuan||""}</td><td class="num">${v(g.tuan*FEE_TUAN)}</td><td class="num">${v(g.monthly)}</td><td colspan="2"></td></tr>`+
         (cl?"":g.C.map(c=>`<tr class="${c.old?"kh-old":""}"><td class="co" title="${esc(c.company)}"><button class="kh-n" data-cmst="${esc(c.k)}" data-cfw2="${esc(c.fw)}" title="Xem các tờ khai của khách này">${esc(c.company||c.k)}</button>${c.isNew?`<span class="kh-b new">mới</span>`:""}${c.other?`<span class="kh-b">+ FWD khác</span>`:""}</td>
-          <td class="mono nw">${esc(c.mst)}</td><td class="num">${c.tk}</td><td class="num">${c.n}</td><td class="num">${v(c.thu)}</td><td class="num">${v(c.chi)}</td><td class="num">${v(c.lai)}</td><td class="num">${c.r||""}</td><td class="num">${c.tuan||""}</td><td class="num">${v(c.tuan*FEE_TUAN)}</td><td class="num">${v(c.monthly)}</td><td class="nw">${esc(dmy(c.last))}</td><td>${esc(c.kind)}</td></tr>`).join(""))}).join("")||`<tr><td colspan="13" class="muted">Chưa có job riêng nào có MST trong kỳ này.</td></tr>`}
+          <td class="mono nw">${esc(c.mst)}</td><td class="num">${c.tk}</td><td class="num">${c.n}</td><td class="num">${v(c.thu)}</td><td class="num">${v(c.chi)}</td><td class="num">${v(c.lai)}</td><td class="num">${c.r||""}</td><td class="num">${c.tuan||""}</td><td class="num">${v(c.tuan*FEE_TUAN)}</td><td class="num">${v(c.monthly)}</td><td class="nw">${esc(dmy(c.last))}</td><td>${esc(c.kind)}</td></tr>`).join(""))}).join("")||`<tr><td colspan="13" class="muted">Chưa có job nào có MST trong kỳ này.</td></tr>`}
       </tbody>${G.length?`<tfoot><tr><td colspan="2">TỔNG · ${T.kh} khách</td><td class="num">${T.tk}</td><td class="num">${T.n}</td><td class="num">${fmt(T.thu,"VND")}</td><td class="num">${fmt(T.chi,"VND")}</td><td class="num">${fmt(T.lai,"VND")}</td><td class="num">${T.r||""}</td><td class="num">${T.tuan||""}</td><td class="num">${v(T.tuan*FEE_TUAN)}</td><td class="num">${v(T.monthly)}</td><td colspan="2"></td></tr></tfoot>`:""}</table></div></div>`;
   el.querySelector("#custXlsx").onclick=()=>custXlsx();
   if(scr){const sw=el.querySelector(".sm-w");if(sw){sw.scrollTop=scr[0];sw.scrollLeft=scr[1]}}
@@ -5438,7 +5451,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-03l";
+const APP_VER="2026-12-03m";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
