@@ -2207,6 +2207,25 @@ html.ios.may .tdw-i[aria-pressed="true"]{outline:2px solid var(--accent);outline
   html.ios.may[data-view="od"] .app>.bar::before{content:"Quá hạn"}
   html.ios.may[data-view="archive"] .app>.bar::before{content:"Lưu trữ"}
 }
+/* Chat chung màn rộng: chưa mở job thì không giữ cột phiếu trống, khung chat rộng ra */
+@media (min-width:781px){
+  body.view-team:not(.has-detail) #detail{display:none}
+  body.view-team:not(.has-detail) .app,html.desk body.view-team:not(.has-detail) .app{grid-template-columns:220px minmax(0,1fr)!important}
+}
+@media (min-width:1181px){
+  body.view-team.has-detail .app,html.desk body.view-team.has-detail .app{grid-template-columns:220px minmax(380px,1fr) minmax(0,600px)!important}
+}
+@media (min-width:781px) and (max-width:1180px){
+  body.view-team:not(.has-detail) .app,html.desk body.view-team:not(.has-detail) .app{grid-template-columns:minmax(0,1fr)!important}
+}
+/* Mây: thẻ trễ nền đỏ — mọi chữ, nhãn, nút trên thẻ đều trắng cho dễ đọc */
+html.ios.may .kb .kc.kg.late *:not(.kn):not(.cbadge):not(.av):not(.kg-pg):not(.kg-pg i),html.ios.may[data-theme] .kb .kc.kg.late *:not(.kn):not(.cbadge):not(.av):not(.kg-pg):not(.kg-pg i){color:#fff!important;opacity:1!important}
+html.ios.may .kb .kc.kg.late :is(.sv,.asgchip,.mn,.kg-ln,.kg-w,.due-l),html.ios.may[data-theme] .kb .kc.kg.late :is(.sv,.asgchip,.mn,.kg-ln,.kg-w,.due-l){background:rgba(255,255,255,.22)!important;border-color:rgba(255,255,255,.45)!important;color:#fff!important;box-shadow:none!important}
+html.ios.may .kb .kc.kg.late svg,html.ios.may[data-theme] .kb .kc.kg.late svg{color:#fff!important;stroke:currentColor}
+html.ios.may .kb .kc.kg.late .kg-pg,html.ios.may[data-theme] .kb .kc.kg.late .kg-pg{background:rgba(255,255,255,.3)!important}
+html.ios.may .kb .kc.kg.late .kg-pg i,html.ios.may[data-theme] .kb .kc.kg.late .kg-pg i{background:#fff!important}
+html.ios.may .kb .kc.kg.late :is(.ft,.kg-3),html.ios.may[data-theme] .kb .kc.kg.late :is(.ft,.kg-3){border-color:rgba(255,255,255,.35)!important}
+html.ios.may .kb .kc.kg.late .av,html.ios.may[data-theme] .kb .kc.kg.late .av{box-shadow:0 0 0 2px rgba(255,255,255,.85)!important}
 </style>
 
 <header class="top">
@@ -4944,7 +4963,7 @@ function renderTeam(el){
 }
 function teamFit(){const b=document.querySelector(".teamchat");if(!b||S.view!=="team")return;
   const top=b.getBoundingClientRect().top+window.scrollY,vh=window.visualViewport?window.visualViewport.height:window.innerHeight;
-  const tb=document.querySelector(".bar .tabs"),bot=tb&&getComputedStyle(tb).position==="fixed"?tb.offsetHeight:0; // điện thoại: chừa chỗ thanh tab đáy
+  const tb=document.querySelector(".bar .tabs"),tr=tb&&getComputedStyle(tb).position==="fixed"?tb.getBoundingClientRect():null,bot=tr&&tr.top>vh/2?Math.max(0,vh-tr.top):0; // điện thoại: chừa chỗ thanh tab đáy (màn rộng thanh tab ở bên trái thì không)
   b.style.height=Math.max(320,Math.round(vh-top-10-bot))+"px"}
 window.addEventListener("resize",()=>teamFit());window.visualViewport?.addEventListener("resize",()=>teamFit());
 function teamPaint(force){
@@ -5120,7 +5139,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-02w";
+const APP_VER="2026-12-03b";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
