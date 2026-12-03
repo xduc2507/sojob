@@ -2220,12 +2220,26 @@ html.ios.may .tdw-i[aria-pressed="true"]{outline:2px solid var(--accent);outline
 }
 /* Mây: thẻ trễ nền đỏ — mọi chữ, nhãn, nút trên thẻ đều trắng cho dễ đọc */
 html.ios.may .kb .kc.kg.late *:not(.kn):not(.cbadge):not(.av):not(.kg-pg):not(.kg-pg i),html.ios.may[data-theme] .kb .kc.kg.late *:not(.kn):not(.cbadge):not(.av):not(.kg-pg):not(.kg-pg i){color:#fff!important;opacity:1!important}
-html.ios.may .kb .kc.kg.late :is(.sv,.asgchip,.mn,.kg-ln,.kg-w,.due-l),html.ios.may[data-theme] .kb .kc.kg.late :is(.sv,.asgchip,.mn,.kg-ln,.kg-w,.due-l){background:rgba(255,255,255,.22)!important;border-color:rgba(255,255,255,.45)!important;color:#fff!important;box-shadow:none!important}
+html.ios.may .kb .kc.kg.late :is(.sv,.asgchip,.mn,.kg-ln,.kg-w,.due-l),html.ios.may[data-theme] .kb .kc.kg.late :is(.sv,.asgchip,.mn,.kg-ln,.kg-w,.due-l){background:rgba(0,0,0,.2)!important;border-color:rgba(255,255,255,.35)!important;color:#fff!important;box-shadow:none!important}
 html.ios.may .kb .kc.kg.late svg,html.ios.may[data-theme] .kb .kc.kg.late svg{color:#fff!important;stroke:currentColor}
 html.ios.may .kb .kc.kg.late .kg-pg,html.ios.may[data-theme] .kb .kc.kg.late .kg-pg{background:rgba(255,255,255,.3)!important}
 html.ios.may .kb .kc.kg.late .kg-pg i,html.ios.may[data-theme] .kb .kc.kg.late .kg-pg i{background:#fff!important}
 html.ios.may .kb .kc.kg.late :is(.ft,.kg-3),html.ios.may[data-theme] .kb .kc.kg.late :is(.ft,.kg-3){border-color:rgba(255,255,255,.35)!important}
 html.ios.may .kb .kc.kg.late .av,html.ios.may[data-theme] .kb .kc.kg.late .av{box-shadow:0 0 0 2px rgba(255,255,255,.85)!important}
+/* Mây: thẻ Hoàn thành nền trắng (lớp iOS tô xanh chữ trắng) — chữ tối, vạch xanh bên trái */
+html.ios.may .kb .col.c11 .kc,html.ios.may[data-theme] .kb .col.c11 .kc{color:var(--ink)!important;border-left:3px solid #22B573!important}
+html.ios.may .kb .col.c11 .kc .t,html.ios.may .kb .col.c11 .kc .who,html.ios.may[data-theme] .kb .col.c11 .kc .t,html.ios.may[data-theme] .kb .col.c11 .kc .who{color:var(--ink)!important}
+html.ios.may .kb .col.c11 .kc .who .co,html.ios.may .kb .col.c11 .kc .kd-l,html.ios.may[data-theme] .kb .col.c11 .kc .who .co,html.ios.may[data-theme] .kb .col.c11 .kc .kd-l{color:var(--muted)!important}
+html.ios.may .kb .col.c11 .kc .tg span,html.ios.may[data-theme] .kb .col.c11 .kc .tg span{background:var(--fill,rgba(118,118,128,.12))!important;color:var(--ink)!important}
+/* Mây: nút Soạn debit / Đi xanh đậm hơn cho chữ trắng rõ */
+html.ios.may button.debitbtn,html.ios.may button.go{background:#13945A!important;color:#fff!important}
+/* Mây: nhãn ô đỏ ở Hôm nay (Quá hạn…) chữ trắng */
+html.ios.may .tdw-i.bad:not(.zero) .tdw-l,html.ios.may[data-theme] .tdw-i.bad:not(.zero) .tdw-l{color:rgba(255,255,255,.92)!important}
+/* Chat: tin "nhắc bạn" ở chế độ tối — nền vàng nhạt làm chữ sáng chìm, đổi sang nền vàng tối */
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .chat .m.tagme{background:rgba(255,196,0,.16)!important;border-color:rgba(255,196,0,.45)!important}
+  html:not([data-theme="light"]) .chat .m.tagme .tagme-l{color:#FFD45C!important}}
+html[data-theme="dark"] .chat .m.tagme{background:rgba(255,196,0,.16)!important;border-color:rgba(255,196,0,.45)!important}
+html[data-theme="dark"] .chat .m.tagme .tagme-l{color:#FFD45C!important}
 </style>
 
 <header class="top">
@@ -5139,7 +5153,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-03b";
+const APP_VER="2026-12-03c";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
