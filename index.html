@@ -5049,7 +5049,7 @@ function mailPaint(){
     else if(!R.querySelector(`[data-rid="${CSS.escape(m.id)}"]`)){const j=mailJobOf(m.s,m.id);
       R.innerHTML=`<div class="mb-rh" data-rid="${esc(m.id)}"><button class="ghost sm mb-back" data-mail="back">← Thư</button><h3>${esc(m.s||"(không tiêu đề)")}</h3>
         <div class="mb-meta"><b>${esc(m.fromN||m.from)}</b> <span class="muted">&lt;${esc(m.from)}&gt; · ${m.t?new Date(m.t).toLocaleString("vi-VN"):""}</span><br><span class="muted">Tới: ${esc(m.to)}${m.cc&&m.cc!=="Not Provided"?" · Cc: "+esc(m.cc):""}</span></div>
-        <div class="mb-acts"><button class="ghost sm" data-mail="reply">↩ Trả lời</button><button class="ghost sm" data-mail="replyall">↩↩ Trả lời tất cả</button><button class="ghost sm" data-mail="forward">↪ Chuyển tiếp</button>${!canEdit()?"":mailInTrash(m)?`<button class="ghost sm" data-mail="restore">${svi("back")}Khôi phục</button>`:`<button class="ghost sm danger" data-mail="trash">${svi("trash")}Xoá</button>`}</div>
+        <div class="mb-acts">${canEdit()&&!j&&S.mail.folder!=="sent"&&!mailInTrash(m)?`<button class="primary sm" data-mail="mkjob" title="Thư này chưa thành job: bấm để tạo job ở cột Mới nhận">＋ Tạo job từ thư này</button>`:""}<button class="ghost sm" data-mail="reply">↩ Trả lời</button><button class="ghost sm" data-mail="replyall">↩↩ Trả lời tất cả</button><button class="ghost sm" data-mail="forward">↪ Chuyển tiếp</button>${!canEdit()?"":mailInTrash(m)?`<button class="ghost sm" data-mail="restore">${svi("back")}Khôi phục</button>`:`<button class="ghost sm danger" data-mail="trash">${svi("trash")}Xoá</button>`}</div>
         ${j?`<button type="button" class="mb-job" data-mjob="${esc(j.id)}"><i class="fa fa-folder-open" aria-hidden="true"></i><span>Thư này thuộc job <b>${esc(j.code)}</b>${j.company||j.title?` · ${esc(String(j.company||j.title).slice(0,60))}`:""}${j.status?` <em>${esc(j.status)}</em>`:""}</span><b class="mb-jgo">Mở job →</b></button>`:""}
         ${m.att&&m.att.length?`<div class="mb-att">${m.att.map(a=>`<button class="ghost sm" data-matt="${esc(a.id)}" data-mname="${esc(a.n)}">${svi("clip")}${esc(a.n)} <span class="muted">${a.sz?Math.max(1,Math.round(a.sz/1024))+" KB":""}</span></button>`).join("")}</div>`:""}</div>
         <iframe class="mb-body" sandbox="allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" title="Nội dung thư"></iframe>`;
@@ -5138,7 +5138,22 @@ document.addEventListener("click",e=>{
   if(k==="back"){S.mail.sel=null;S.mail.msg=null;mailPaint();return}
   if(k==="cancel"){if(S.mail.compose&&(($("#mcBody")||{}).value||"").trim()&&!confirm("Bỏ thư đang soạn?"))return;S.mail.compose=null;mailPaint();return}
   if(k==="send"){mailSend();return}
+  if(k==="mkjob"){mailMkJob(b);return}
 });
+/* Thư AI bỏ sót (không thành "chờ duyệt"): người dùng tự bấm tạo job từ thư đang mở → job ở cột Mới nhận, Sổ chung */
+async function mailMkJob(btn){
+  const m=S.mail.msg;if(!m||m.err||!m.id)return;if(!canEdit()){viewWarn();return}
+  const p=(S.mj||[]).find(x=>String(x.mid)===String(m.id));if(p){mjCreate(p.id,btn);return}
+  if(!confirm(`Tạo job mới từ thư “${m.s||"(không tiêu đề)"}”?`))return;
+  if(btn){btn.disabled=true;btn.textContent="Đang tạo…"}
+  const txt=mailText(m.html).slice(0,800);
+  const data={title:dmShow(TODAY())+" - "+(String(m.s||"Job từ email").replace(/^\s*((re|fwd?|tr|trả lời|chuyển tiếp)\s*:\s*)+/i,"")||"Job từ email"),fwd:"",company:"",type:"Khác",source:"Email",status:STAGES[0],
+    summary:("✉ Từ email của "+(m.fromN||m.from)+" <"+(m.from||"")+">: "+(m.s||"")+(txt?"\n"+txt:"")).trim(),mailRef:{mid:String(m.id),f:String(m.f||"")},tasks:[]};
+  if(SPACE==="mine")await setSpace("team");
+  let j;try{j=await createJob(data)}catch(e){if(btn){btn.disabled=false;btn.textContent="＋ Tạo job từ thư này"}return toast("Chưa tạo được job: "+(e?.message||e?.code||e))}
+  S.mlink=Object.assign({},S.mlink,{[String(m.id)]:{id:j.id,code:j.code||""}});
+  S.view="board";renderMain();openJobAny(j.id);toast(`Đã tạo ${j.code} ở cột Mới nhận. Điền thêm công ty, FWD, B/L trong phiếu job.`);
+}
 document.addEventListener("change",async e=>{
   if(e.target.id!=="mcFile")return;mailKeep();const c=S.mail.compose;if(!c)return;
   let tot=(c.files||[]).reduce((a,f)=>a+f.sz,0);
@@ -5451,7 +5466,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-03m";
+const APP_VER="2026-12-04a";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
