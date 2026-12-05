@@ -10,11 +10,9 @@
   window.SOJOB_BLOB_BASE = ""; // id ảnh chính là data URL
 
   const KEY_LS = "sojob.anthropicKey";
-  const MODEL = "claude-opus-5-5";
   const $ = (s, r) => (r || document).querySelector(s);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const onReady = fn => document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", fn) : fn();
-  const getKey = () => { try { return localStorage.getItem(KEY_LS) || ""; } catch (e) { return ""; } };
 
   /* ---------- IndexedDB ---------- */
   const idb = new Promise((res, rej) => {
@@ -153,53 +151,9 @@
   }
   async function sample(input, opts) {
     opts = opts || {};
-    const key = getKey();
-    if (!key && FB && fuser) return sampleServer(input, opts); // không có key Claude: dùng AI miễn phí (Gemini) qua máy chủ của sổ
-    if (!key) throw { code: "sampling_disabled", message: "Chưa có API key Claude. Bấm “Đọc chữ (miễn phí)” để đọc chữ trong ảnh không cần key, hoặc nhập key trong “Cài đặt” để Claude tự tách thông tin." };
-    const prompt = typeof input === "string" ? input : (input || []).map(m => m.content).join("\n\n");
-    const content = [];
-    for (const doc of asList(opts.documents).slice(0, 5)) { // PDF: gửi nguyên văn cho Claude đọc
-      const url = await toDataURL(doc);
-      content.push({ type: "document", source: { type: "base64", media_type: "application/pdf", data: url.slice(url.indexOf(",") + 1) } });
-    }
-    for (const img of asList(opts.images).slice(0, Math.min(opts.maxImages || 5, 12))) {
-      const b = await shrink(img, 2000, 0.88);
-      const url = await toDataURL(b);
-      content.push({ type: "image", source: { type: "base64", media_type: b.type || "image/jpeg", data: url.slice(url.indexOf(",") + 1) } });
-    }
-    content.push({ type: "text", text: prompt });
-    let r;
-    try {
-      r = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST", signal: opts.signal,
-        headers: {
-          "content-type": "application/json",
-          "x-api-key": key,
-          "anthropic-version": "2023-06-01",
-          "anthropic-beta": "server-side-fallback-2026-07-01",
-          "anthropic-dangerous-direct-browser-access": "true",
-        },
-        body: JSON.stringify({ model: MODEL, max_tokens: 16000, messages: [{ role: "user", content }],
-          output_config: { effort: "medium" }, fallbacks: "default" }),
-      });
-    } catch (e) {
-      if (e && e.name === "AbortError") throw { code: "cancelled", message: "Đã dừng." };
-      throw { code: "unavailable", message: "Không kết nối được tới Claude API. Kiểm tra mạng rồi thử lại." };
-    }
-    let j = null; try { j = await r.json(); } catch (e) {}
-    if (!r.ok) {
-      const m = j && j.error && j.error.message || "";
-      if (r.status === 401 || r.status === 403) throw { code: "sampling_disabled", message: "API key Claude không hợp lệ hoặc không có quyền. Bấm “Cài đặt” để nhập lại." };
-      if (r.status === 429) throw { code: "rate_limited", message: "Tài khoản API chạm giới hạn hoặc hết tiền. Thử lại sau, hoặc nạp thêm ở console.anthropic.com." };
-      if (r.status === 529 || r.status === 503) throw { code: "rate_limited", message: "Claude đang quá tải. Thử lại sau ít phút." };
-      if (r.status === 400) throw { code: "invalid_request", message: "Claude không nhận yêu cầu: " + m };
-      throw { code: "upstream_error", message: "Lỗi từ Claude API (" + r.status + "). Thử lại." };
-    }
-    if (j.stop_reason === "refusal") throw { code: "refused", message: "Claude không xử lý được nội dung này." };
-    const text = (j.content || []).filter(b => b.type === "text").map(b => b.text).join("");
-    if (!text.trim()) throw { code: "empty_completion", message: "Claude không trả về nội dung." };
-    if (typeof opts.onText === "function") { try { opts.onText({ text, delta: text }); } catch (e) {} }
-    return { text, truncated: j.stop_reason === "max_tokens", modelTierApplied: "default" };
+    try { localStorage.removeItem(KEY_LS); } catch (e) {} // xoá key Claude cũ còn lưu trong trình duyệt (không gọi thẳng từ trình duyệt nữa)
+    if (FB && fuser) return sampleServer(input, opts); // AI luôn qua máy chủ của sổ: Sổ chung dùng Gemini miễn phí, Việc riêng dùng Claude (key giấu ở máy chủ)
+    throw { code: "sampling_disabled", message: "Bản dùng thử không có AI. Đăng nhập bản online để AI đọc ảnh, hoặc bấm “Đọc chữ (miễn phí)”." };
   }
   /* AI miễn phí: máy chủ Apps Script của sổ gọi Google Gemini (key giấu ở máy chủ), chỉ thành viên sổ dùng được */
   const AI_URL = "https://script.google.com/macros/s/AKfycbybwZjSrdEh0xrt0MFKtbwh6dEfCCJuldpqVrQSAgP4e14RwZZs04FB_fPUZ7vKRFP2XQ/exec";
@@ -272,18 +226,13 @@
   let settingsOpen = false;
   function openSettings(reason) {
     if (settingsOpen) return; settingsOpen = true;
-    const k = getKey(), showKey = !FB || !!k || reason === "nokey"; // bản online đã có AI miễn phí qua máy chủ: chỉ hiện ô key Claude khi còn key cũ (để xoá) hoặc bản thử
     const d = overlay(`<h2>Cài đặt</h2>
-      ${reason === "nokey" ? `<div class="banner">Muốn Claude đọc ảnh thì cần API key Claude của bạn (tính phí theo lượt dùng ở console.anthropic.com). Chưa có key: bấm <b>Đóng</b>, rồi bấm <b>Tạo job trống</b> hoặc <b>+ Tạo job</b> để gõ tay.</div>` : ""}
+      ${reason === "nokey" ? `<div class="banner">AI chưa dùng được ở đây. Bấm <b>Đóng</b>, rồi bấm <b>Tạo job trống</b> hoặc <b>+ Tạo job</b> để gõ tay.</div>` : ""}
       ${FB ? `<p class="note" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>Đang đăng nhập <b>${esc(fuser && fuser.email || "")}</b>${ROLE === "owner" ? " (chủ sổ)" : " (nhân viên)"}.</span><button class="ghost sm" id="sj-logout" style="margin-left:auto">Đăng xuất</button></p>${ROLE === "owner" ? `
       <div class="mrow" style="justify-content:flex-start;align-items:flex-end;flex-wrap:wrap"><label class="fld" style="flex:1;min-width:160px;margin:0"><span>Tên hiển thị của bạn (cả nhóm thấy)</span><input id="sj-myn" autocomplete="off" value="${esc(window.SOJOB_USER || "")}" placeholder="VD: Đức"></label><button class="primary" id="sj-mysave">Lưu tên</button></div>` : ""}`
         : `<p>Bản dùng thử trên GitHub Pages. Dữ liệu chỉ nằm <b>trong trình duyệt này</b>: máy khác, trình duyệt khác sẽ thấy sổ trống. Nhớ sao lưu thường xuyên.</p>`}
-      ${(() => { let t = "auto"; try { t = localStorage.getItem("sojob.theme") || "auto"; } catch (e) {} return `<div class="mrow" style="justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:10px"><b style="font-size:14px">Giao diện</b><div class="chips2" role="group" aria-label="Giao diện">${[["auto", "Tự động"], ["light", "Sáng"], ["dark", "Tối"]].map(([v, l]) => `<button type="button" class="${t === v ? "on" : ""}" data-theme-set="${v}" aria-pressed="${t === v}">${l}</button>`).join("")}</div><span class="note" style="margin:0">Tự động: theo cài đặt sáng / tối của máy.</span></div><div class="mrow" style="justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:10px"><b style="font-size:14px">Kiểu</b><div class="chips2" role="group" aria-label="Kiểu giao diện">${[["may", "Mây (mới)"], ["ios", "iOS (cũ)"]].map(([v, l]) => { const k = window.sojobStyle ? window.sojobStyle() : "ios"; return `<button type="button" class="${k === v ? "on" : ""}" data-style-set="${v}" aria-pressed="${k === v}">${l}</button>`; }).join("")}</div><span class="note" style="margin:0">Chỉ đổi trên máy này, đổi lại lúc nào cũng được.</span></div>`; })()}
-      ${showKey ? `<label class="fld"><span>API key Claude (lấy ở console.anthropic.com → API keys)</span>
-        <input id="sj-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" value="${esc(k)}"></label>
-      <p class="note">Key chỉ lưu trong trình duyệt này và chỉ gửi tới api.anthropic.com. Đừng nhập key trên máy dùng chung. Không có key vẫn tạo job trống và nhập tay được.</p>
-      <div class="mrow">${k ? '<button class="ghost danger" id="sj-clear">Xoá key</button>' : ""}
-        <button class="primary" id="sj-save">Lưu key</button></div>` : ""}
+      ${(() => { let t = "auto"; try { t = localStorage.getItem("sojob.theme") || "auto"; } catch (e) {} return `<div class="mrow" style="justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:10px"><b style="font-size:14px">Giao diện</b><div class="chips2" role="group" aria-label="Giao diện">${[["auto", "Tự động"], ["light", "Sáng"], ["dark", "Tối"]].map(([v, l]) => `<button type="button" class="${t === v ? "on" : ""}" data-theme-set="${v}" aria-pressed="${t === v}">${l}</button>`).join("")}</div><span class="note" style="margin:0">Tự động: theo cài đặt sáng / tối của máy.</span></div><div class="mrow" style="justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:10px"><b style="font-size:14px">Kiểu</b><div class="chips2" role="group" aria-label="Kiểu giao diện">${[["may", "Mây (mới)"], ["ios", "iOS (cũ)"]].map(([v, l]) => { const k = window.sojobStyle ? window.sojobStyle() : "ios"; return `<button type="button" class="${k === v ? "on" : ""}" data-style-set="${v}" aria-pressed="${k === v}">${l}</button>`; }).join("")}</div><span class="note" style="margin:0">Chỉ đổi trên máy này, đổi lại lúc nào cũng được.</span></div><div class="mrow" style="justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:10px"><b style="font-size:14px">Cỡ chữ</b><div class="chips2" role="group" aria-label="Cỡ chữ">${[["0", "Thường"], ["1", "Chữ to"]].map(([v, l]) => { const on = (window.sojobBig ? window.sojobBig() : false) === (v === "1"); return `<button type="button" class="${on ? "on" : ""}" data-big-set="${v}" aria-pressed="${on}">${l}</button>`; }).join("")}</div><span class="note" style="margin:0">Chữ to: chữ và nút to hơn, chữ mờ đậm lên, dễ đọc trên điện thoại. Chỉ đổi trên máy này.</span></div>`; })()}
+      ${FB && ROLE === "owner" ? `<h2 style="margin-top:14px">Tình trạng máy chủ</h2><div id="sj-health" class="note">Đang hỏi máy chủ…</div>` : ""}
       ${FB ? `<h2 style="margin-top:14px">Zalo</h2><div id="sj-zalo" class="note"></div>` : ""}
       ${FB && ROLE === "owner" ? `<h2 style="margin-top:14px">Thành viên</h2>
       <p class="note">Nhân viên đăng nhập bằng Google của họ tại link này. Họ thấy job họ tạo và job đã chia sẻ, không xoá được job và không vào được mục này.<br><b>Quyền Sửa</b>: tạo job, sửa thông tin, chuyển bước, báo giá, debit. <b>Quyền Chỉ xem</b>: chỉ xem và nhắn tin trong Trao đổi / Chat chung, không sửa được gì.</p>
@@ -306,15 +255,10 @@
     const close = () => { d.remove(); settingsOpen = false; };
     $("#sj-close", d).onclick = close;
     d.querySelectorAll("[data-style-set]").forEach(b => b.onclick = () => { const v = window.sojobStyle ? window.sojobStyle(b.dataset.styleSet) : "ios"; d.querySelectorAll("[data-style-set]").forEach(x => { const on = x.dataset.styleSet === v; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); });
+    d.querySelectorAll("[data-big-set]").forEach(b => b.onclick = () => { const v = window.sojobBig ? window.sojobBig(b.dataset.bigSet === "1") : false; d.querySelectorAll("[data-big-set]").forEach(x => { const on = (x.dataset.bigSet === "1") === v; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); });
+    { const hb = $("#sj-health", d); if (hb) { if (window.sojobHealth) window.sojobHealth(hb); else hb.textContent = "Chưa xem được."; } }
     d.querySelectorAll("[data-theme-set]").forEach(b => b.onclick = () => { const v = window.sojobTheme ? window.sojobTheme(b.dataset.themeSet) : "auto"; d.querySelectorAll("[data-theme-set]").forEach(x => { const on = x.dataset.themeSet === v; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); });
     { const lo = $("#sj-logout", d); if (lo) lo.onclick = () => { if (confirm("Đăng xuất " + (fuser && fuser.email || "") + "?")) fauth.signOut(); }; } // điện thoại: nút Đăng xuất ở đầu trang đã ẩn, đăng xuất ở đây
-    const sv = $("#sj-save", d); if (sv) sv.onclick = () => {
-      const v = $("#sj-key", d).value.trim();
-      if (!/^sk-ant-[\w-]{20,}$/.test(v)) { msg("Key phải bắt đầu bằng sk-ant-…", true); return; }
-      try { localStorage.setItem(KEY_LS, v); msg("Đã lưu key."); } catch (e) { msg("Trình duyệt chặn lưu (chế độ ẩn danh?).", true); }
-    };
-    const clr = $("#sj-clear", d);
-    if (clr) clr.onclick = () => { try { localStorage.removeItem(KEY_LS); } catch (e) {} $("#sj-key", d).value = ""; msg("Đã xoá key."); };
     const mys = $("#sj-mysave", d);
     if (mys) mys.onclick = async () => {
       const n = $("#sj-myn", d).value.trim().slice(0, 40), mail = String(fuser && fuser.email || "").toLowerCase();
