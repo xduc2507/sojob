@@ -7,7 +7,7 @@
 (function(){var on=true;try{var q=location.search.match(/[?&]ios=([01])/);if(q)localStorage.setItem("sojob.ios2",q[1]);on=localStorage.getItem("sojob.ios2")!=="0"}catch(e){}if(on)document.documentElement.classList.add("ios")})();
 try{localStorage.removeItem("sojob.may")}catch(e){} /* đã gỡ giao diện Mây (12/2026) */
 /* giao diện macOS (mặc định): ?mac=0 tắt, ?mac=1 bật lại (nhớ trên máy) */
-(function(){var h=document.documentElement,on=true;try{localStorage.removeItem("sojob.gon");var q=location.search.match(/[?&]mac=([01])/);if(q)localStorage.setItem("sojob.mac",q[1]);on=localStorage.getItem("sojob.mac")!=="0"}catch(e){}if(on&&h.classList.contains("ios"))h.classList.add("mac")})();</script>
+(function(){var h=document.documentElement,on=true;try{localStorage.removeItem("sojob.gon");var q=location.search.match(/[?&]mac=([01])/);if(q)localStorage.setItem("sojob.mac",q[1]);on=localStorage.getItem("sojob.mac")!=="0"}catch(e){}if(on&&h.classList.contains("ios"))h.classList.add("mac");var lg=true;try{var r=location.search.match(/[?&]lg=([01])/);if(r)localStorage.setItem("sojob.lg",r[1]);lg=localStorage.getItem("sojob.lg")!=="0"}catch(e){}if(lg&&h.classList.contains("mac"))h.classList.add("lg")})();</script>
 <script>/* giao diện app máy tính: bật khi mở bằng app đã cài (cửa sổ riêng); ?desk=1 bật, ?desk=0 tắt (nhớ trên máy) */
 (function(){try{var q=location.search.match(/[?&]desk=([01])/);if(q)localStorage.setItem("sojob.desk",q[1]);var v=localStorage.getItem("sojob.desk");
 if(!document.documentElement.classList.contains("ios")&&(v==="1"||(v!=="0"&&matchMedia("(display-mode: standalone)").matches)))document.documentElement.classList.add("desk")}catch(e){}})();</script>
@@ -2286,14 +2286,56 @@ html.ios.mac header.top:not(#_m) #btnFind{width:36px!important;min-width:36px!im
 html.ios.mac header.top:not(#_m)>.tabs>button{padding:0 8px!important;font-size:13px!important}
 html.ios.mac header.top:not(#_m)>.tabs>button .ic-fa{display:none!important}
 html.ios.mac header.top:not(#_m) .brand img{width:72px!important;height:auto!important}}
+/* ===== Liquid Glass (12/2026): nền nhiều màu, thanh trên + ô số + cột là kính trong; thẻ job vẫn trắng đặc, cảnh báo đỏ/cam giữ nguyên. Bẻ cong ánh sáng chỉ có trên Chrome/Edge. ?lg=0 tắt, ?lg=1 bật ===== */
+@media (min-width:1024px){
+html.ios.mac.lg body{background:radial-gradient(700px 520px at 6% 8%,#A9CBFF 0,transparent 62%),radial-gradient(640px 520px at 42% 0%,#DCC6FF 0,transparent 60%),radial-gradient(760px 560px at 92% 12%,#FFCDB0 0,transparent 60%),radial-gradient(900px 600px at 70% 100%,#B4EDE1 0,transparent 60%),radial-gradient(800px 600px at 0% 100%,#FAC4DA 0,transparent 60%),#EEF0F6 fixed!important;background-attachment:fixed!important}
+html.ios.mac.lg header.top:not(#_m){background:rgba(255,255,255,.14)!important;-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);border-bottom:1px solid rgba(255,255,255,.55)!important;height:64px!important;min-height:64px!important}
+/* mặt kính dùng chung */
+html.ios.mac.lg header.top:not(#_m)>.tabs,html.ios.mac.lg header.top:not(#_m) #q,html.ios.mac.lg header.top:not(#_m) #btnFind,html.ios.mac.lg header.top:not(#_m) #btnSettings,html.ios.mac.lg header.top:not(#_m) #nbell,html.ios.mac.lg header.top:not(#_m)>.space,html.ios.mac.lg .kpis .kpi:not([data-kbsum="late"]),html.ios.mac.lg .kb-bar .chips2,html.ios.mac.lg .kb-bar .kb-fbtn{background:rgba(255,255,255,.26)!important;border:0!important;-webkit-backdrop-filter:blur(10px) saturate(185%);backdrop-filter:url(#lgf) blur(6px) saturate(185%) brightness(1.06);box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.85),inset -1px -1px 0 rgba(255,255,255,.35),inset 0 0 18px rgba(255,255,255,.25),0 8px 24px rgba(30,40,80,.12),0 1px 3px rgba(30,40,80,.08)!important}
+html.ios.mac.lg header.top:not(#_m)>.tabs{padding:5px!important}
+html.ios.mac.lg header.top:not(#_m)>.tabs>button{color:#1D1D1F!important;font-weight:600!important}
+html.ios.mac.lg header.top:not(#_m)>.tabs>button:hover{background:rgba(255,255,255,.4)!important}
+html.ios.mac.lg header.top:not(#_m)>.tabs>button.on{background:rgba(0,122,255,.88)!important;color:#fff!important;box-shadow:inset 1px 1px 0 rgba(255,255,255,.5),inset -1px -1px 0 rgba(0,0,0,.08),0 4px 14px rgba(0,122,255,.4)!important}
+html.ios.mac.lg header.top:not(#_m)>.space{border-radius:999px!important;padding:3px!important}
+html.ios.mac.lg header.top:not(#_m)>.space button{border-radius:999px!important;color:#1D1D1F!important}
+html.ios.mac.lg header.top:not(#_m)>.space button.on{background:rgba(255,255,255,.85)!important}
+html.ios.mac.lg header.top:not(#_m) #q{color:#1D1D1F!important}
+html.ios.mac.lg header.top:not(#_m) #q::placeholder{color:#3A3A3C}
+html.ios.mac.lg header.top:not(#_m) #btnManual{background:rgba(0,122,255,.9)!important;box-shadow:inset 1px 1px 0 rgba(255,255,255,.5),0 6px 16px rgba(0,122,255,.4)!important}
+/* ô số */
+html.ios.mac.lg .kpis .kpi{border-radius:20px!important}
+html.ios.mac.lg .kpis .kpi small{color:#3A3A3C!important}
+html.ios.mac.lg .kpis .kpi .ki{box-shadow:inset 1px 1px 0 rgba(255,255,255,.5)}
+html.ios.mac.lg .kpis .kpi[data-kbsum="late"]{background:rgba(232,38,27,.86)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.45),0 8px 24px rgba(232,38,27,.3)!important}
+/* thanh lọc */
+html.ios.mac.lg .kb-bar .chips2{border-radius:999px!important;padding:3px!important}
+html.ios.mac.lg .kb-bar .chips2 button{border-radius:999px!important;color:#1D1D1F!important}
+html.ios.mac.lg .kb-bar .chips2 button.on{background:rgba(255,255,255,.85)!important}
+html.ios.mac.lg .kb-bar .kb-fbtn{border-radius:999px!important}
+html.ios.mac.lg .latebar{border-radius:14px!important;background:rgba(255,59,48,.18)!important;color:#B0140B!important;border:0!important;-webkit-backdrop-filter:blur(10px) saturate(185%);backdrop-filter:url(#lgf) blur(6px) saturate(185%);box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.7),0 6px 18px rgba(232,38,27,.12)!important}
+html.ios.mac.lg .latebar b,html.ios.mac.lg .latebar .svi{color:#B0140B!important}
+/* cột = tấm kính nhuộm màu bước (chỉ làm mờ, không bẻ cong, cho nhẹ máy) */
+html.ios.mac.lg .kb .col{background:color-mix(in srgb,var(--c) 14%,rgba(255,255,255,.2))!important;-webkit-backdrop-filter:blur(10px) saturate(170%);backdrop-filter:blur(10px) saturate(170%);border:0!important;border-radius:22px!important;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.85),inset -1px -1px 0 rgba(255,255,255,.35),0 8px 24px rgba(30,40,80,.1)!important}
+html.ios.mac.lg .kb .col-h .nm{color:color-mix(in srgb,var(--c) 55%,#000)!important}
+html.ios.mac.lg .kb .col-h .sub{color:#48484A!important}
+html.ios.mac.lg .kb .col.cempty:not(.over):not(.open):hover{background:color-mix(in srgb,var(--c) 26%,rgba(255,255,255,.3))!important}
+/* Tạo job: chỉ còn icon + */
+html.ios.mac header.top:not(#_m) #btnManual{font-size:0!important;width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;justify-content:center;display:inline-flex!important;align-items:center}
+html.ios.mac header.top:not(#_m) #btnManual .ic-fa{font-size:17px!important;margin:0!important;width:auto!important}
+/* thẻ: trắng gần đặc cho dễ đọc */
+html.ios.mac.lg .kb .kc{border-radius:14px!important}
+html.ios.mac.lg .kb .kc:not(.over):not(.urg):not(.late){background:rgba(255,255,255,.94)!important;box-shadow:0 1px 2px rgba(0,0,0,.06),0 4px 12px rgba(30,40,80,.08),inset 0 1px 0 #fff!important}
+html.ios.mac.lg #detail.card{background:rgba(255,255,255,.9)!important;-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);border-radius:20px!important}
+}
 </style>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lgf" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="n"/><feGaussianBlur in="n" stdDeviation="2" result="b"/><feDisplacementMap in="SourceGraphic" in2="b" scale="38" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <header class="top">
   <div class="brand"><span class="blogo"><img src="fdi-mark.png" alt="FDI Co., Ltd" width="94" height="24"></span><b>THEO DÕI LÀM HÀNG</b></div>
   <div id="space" class="space" role="tablist" aria-label="Chọn sổ" hidden></div>
   <input id="q" type="search" placeholder="Tìm job, FWD, công ty, số B/L…" aria-label="Tìm job" title="Ctrl+K: mở nhanh lô theo số tờ khai, B/L, MST, mã job">
   <button id="btnFind" type="button" class="ghost sm btn-find" aria-label="Tìm kiếm" title="Tìm số tờ khai, B/L, cont, MST, tên khách (Ctrl+K)"><svg class="svi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span class="st-lb">Tìm</span></button>
-  <button id="btnManual" class="primary" title="Tạo job: gõ tay, hoặc dán ảnh / email để tự điền"><i class="fa fa-plus ic-fa" aria-hidden="true"></i>Tạo job</button>
+  <button id="btnManual" class="primary" aria-label="Tạo job" title="Tạo job: gõ tay, hoặc dán ảnh / email để tự điền"><i class="fa fa-plus ic-fa" aria-hidden="true"></i>Tạo job</button>
   <button id="nbell" class="nbell" aria-label="Thông báo" aria-expanded="false" hidden><i class="fa fa-bell" aria-hidden="true" style="font-size:16px"></i><span class="nb" id="nbN" hidden></span></button>
   <button id="btnNew" class="primary" title="Dán ảnh chụp email / Zalo để Claude tạo job" hidden>+ Từ ảnh</button>
 </header>
@@ -5637,7 +5679,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-05h";
+const APP_VER="2026-12-05i";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
