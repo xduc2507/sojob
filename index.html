@@ -2454,7 +2454,8 @@ html.ios.mac .sheet input:not([type=checkbox]):not([type=radio]),html.ios.mac .s
 html.ios.mac .sheet button{border-radius:10px!important}
 html.ios.mac .sheet .mrow{display:flex!important;flex-direction:row!important;justify-content:flex-end!important;gap:10px!important;margin-top:6px}
 html.ios.mac .sheet .mrow>button{width:auto!important;flex:0 0 auto!important;min-width:110px;height:36px!important;min-height:36px!important;padding:0 18px!important;font-weight:600!important}
-html.ios.mac .sheet .mrow>button:not(.primary):not(.danger){background:rgba(118,118,128,.14)!important;color:#1D1D1F!important;border:0!important;box-shadow:none!important}
+html.ios.mac .sheet .mrow>button.primary.bad,html.ios.mac .sheet .mrow>button.primary.danger{background:linear-gradient(180deg,#FF5A4F,#FF3B30)!important;color:#fff!important;box-shadow:inset 0 .5px 0 rgba(255,255,255,.35),0 1px 2px rgba(200,30,20,.3)!important}
+html.ios.mac .sheet .mrow>button:not(.primary){background:rgba(118,118,128,.14)!important;color:#1D1D1F!important;border:0!important;box-shadow:none!important}
 @keyframes mac-fade{from{opacity:0}}
 @keyframes mac-sheet{from{opacity:0;transform:scale(.96) translateY(-10px)}}
 /* phiếu job (bên phải): bảng kiểm tra nổi kiểu macOS, cách mép, bo góc, kính trắng */
@@ -2666,30 +2667,14 @@ const canEdit=()=>boss()||window.SOJOB_PERM!=="view";
 let viewWarnAt=0;function viewWarn(){if(Date.now()-viewWarnAt>3500){viewWarnAt=Date.now();toast("Bạn đang ở quyền Chỉ xem nên không sửa được. Nhắn trong Trao đổi để người phụ trách sửa giúp.")}}
 /* Chủ sổ có 2 sổ: "Sổ chung" (làm cùng nhân viên) và "Việc riêng" (chỉ mình chủ sổ) */
 const SPACE_LS="sojob.space";
-/* Việc riêng có khoá: hỏi mật khẩu khi vào, tự khoá sau 10 phút không dùng. Chỉ lưu mã băm, không lưu mật khẩu. */
-const LOCK_SALT="sojob-mine-v1",LOCK_HASH="d6c57a2ad5c3b29c4089878e7c8823ecc53cd4cb1dfcb9476d3086d50901c39e",LOCK_TTL=10*60*1000,LOCK_SS="sojob.mineUntil";
-let mineUntil=(()=>{try{return +(sessionStorage.getItem(LOCK_SS)||0)}catch(e){return 0}})();
-const mineOpen=()=>true; // 2026-12-03: Đức bỏ mật khẩu Việc riêng — vào thẳng, không tự khoá (vẫn chỉ tài khoản chủ sổ thấy)
-function touchMine(){mineUntil=Date.now()+LOCK_TTL;try{sessionStorage.setItem(LOCK_SS,String(mineUntil))}catch(e){}}
-function lockMine(){mineUntil=0;try{sessionStorage.removeItem(LOCK_SS)}catch(e){}}
-async function pinHash(p){const te=new TextEncoder(),k=await crypto.subtle.importKey("raw",te.encode(p),"PBKDF2",false,["deriveBits"]);
-  const b=await crypto.subtle.deriveBits({name:"PBKDF2",salt:te.encode(LOCK_SALT),iterations:200000,hash:"SHA-256"},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-async function unlockMine(){
-  if(mineOpen()){touchMine();return true} // luôn mở: phần hỏi mật khẩu bên dưới không còn chạy
-  for(let tries=0;tries<3;tries++){
-    const v=await ask({title:"🔒 Việc riêng",text:tries?"Sai mật khẩu, nhập lại.":"Nhập mật khẩu để mở Việc riêng.",ok:"Mở",fields:[{id:"pw",label:"Mật khẩu",type:"password",required:true}]});
-    if(!v)return false;
-    if(await pinHash(v.pw)===LOCK_HASH){touchMine();return true}
-  }
-  toast("Sai mật khẩu 3 lần.");return false;
-}
-let SPACE=(()=>{try{return localStorage.getItem(SPACE_LS)==="mine"&&mineOpen()?"mine":"team"}catch(e){return "team"}})();
+/* Việc riêng: không còn mật khẩu (Đức bỏ 2026-12-03) — chỉ tài khoản chủ sổ thấy, do quy tắc Firestore giữ */
+let SPACE=(()=>{try{return localStorage.getItem(SPACE_LS)==="mine"?"mine":"team"}catch(e){return "team"}})();
 const spaceOn=()=>team()&&boss(),mineOn=()=>spaceOn()&&SPACE==="mine";
 window.sojobRieng=()=>mineOn(); // shim gửi cờ này để máy chủ dùng Claude API trả phí cho Việc riêng
 const isMine=j=>!j.shared&&(!j.createdBy||j.createdBy===me());
 const inSpace=j=>!spaceOn()||(SPACE==="mine"?isMine(j):!isMine(j));
 function applySpace(){S.jobs=S.all.filter(inSpace);if(S.sel&&!cur())S.sel=null;if(S.group!=="__all"&&!S.jobs.some(j=>groupKey(j)===S.group))S.group="__all";document.body.classList.toggle("space-mine",mineOn())}
-async function setSpace(v){if(v==="mine"&&!(await unlockMine()))return;if(v!=="mine"&&SPACE==="mine")lockMine();ckClose();peekHide(0);SPACE=v==="mine"?"mine":"team";try{localStorage.setItem(SPACE_LS,SPACE)}catch(e){}S.fLate=false;applySpace();renderAll(true)}
+async function setSpace(v){ckClose();peekHide(0);SPACE=v==="mine"?"mine":"team";try{localStorage.setItem(SPACE_LS,SPACE)}catch(e){}S.fLate=false;applySpace();renderAll(true)}
 function renderSpace(){
   const el=$("#space");if(!el)return;el.hidden=!spaceOn();if(!spaceOn())return;
   const alert=v=>S.all.filter(j=>(v==="mine")===isMine(j)&&((lateState(j)&&lateState(j)!=="ok")||chatNew(j))).length;
@@ -3094,7 +3079,7 @@ function renderBoard(el){
     if(!isOpen(st))arr=arr.sort((a,b)=>(b.stageAt||0)-(a.stageAt||0)).slice(0,20);
     else arr.sort((a,b)=>(isLate(b)-isLate(a))||((b.priority==="Gấp")-(a.priority==="Gấp"))||(a.stageAt||0)-(b.stageAt||0));
     const lt=arr.filter(isLate).length,lim=num(S.stall[st]);
-    const sub=!isOpen(st)?(n>arr.length?`${arr.length} gần nhất / ${n}`:`${n} job`):`${n} job${lt?` · <span class="bad">${lt} đứng yên / quá hạn</span>`:""}${lim?` · ngưỡng ${lim} ngày`:""}`;
+    const sub=!isOpen(st)?(n>arr.length?`${arr.length} gần nhất / ${n}`:`${n} job`):`${n} job${lt?` · <span class="bad">${lt} trễ</span>`:""}${lim?` · ngưỡng ${lim} ngày`:""}`;
     const cwn=kbColWs()[st];
     const thin=!n&&isOpen(st)?(S.kbOpen&&S.kbOpen.has(st)?" cempty open":" cempty"):"";
     return `<div class="col c${ci}${cwn?" cw-own":""}${thin}" data-col="${esc(st)}"${thin?` title="${esc(COLNAME[st]||st)}: chưa có job · bấm để mở"`:""}${cwn?` style="--cw:${cwn}px"`:""}><div class="col-h"><span class="nm">${esc(COLNAME[st]||st)}<span class="nr">${isOpen(st)?`<button class="add" data-addcol="${esc(st)}" title="Tạo job ở cột “${esc(st)}”" aria-label="Tạo job ở cột ${esc(st)}">+</button>`:""}<span class="n">${n}</span></span></span><span class="sub">${sub}</span>${st===DONE?archBtn():""}</div>
@@ -3105,10 +3090,10 @@ function renderBoard(el){
   const kpi=`<div class="kpis" role="group" aria-label="Tóm tắt">
     <div class="kpi"><span class="ki ki-a">${svi("pkg")}</span><span><b>${open.length}</b><small>Lô đang làm</small></span></div>
     <button type="button" class="kpi" data-kpi="today"><span class="ki ki-g">${svi("okc")}</span><span><b>${tdn}</b><small>Cần làm hôm nay</small></span></button>
-    ${late?`<button type="button" class="kpi" data-kbsum="late" aria-haspopup="true"><span class="ki ki-r">${svi("warn")}</span><span><b>${late}</b><small>Đứng yên / quá hạn</small></span></button>`:`<div class="kpi"><span class="ki ki-r">${svi("warn")}</span><span><b>0</b><small>Đứng yên / quá hạn</small></span></div>`}
+    ${late?`<button type="button" class="kpi" data-kbsum="late" aria-haspopup="true"><span class="ki ki-r">${svi("warn")}</span><span><b>${late}</b><small>Job trễ</small></span></button>`:`<div class="kpi"><span class="ki ki-r">${svi("warn")}</span><span><b>0</b><small>Job trễ</small></span></div>`}
     <button type="button" class="kpi" data-kpi="today"><span class="ki ki-y">${svi("alarm")}</span><span><b>${dmn}</b><small>Sắp hết hạn cont</small></span></button></div>`;
   el.innerHTML=kpi+`<div class="kb-bar"><button type="button" class="sm kb-fbtn${nf?" on":""}" data-kbf aria-expanded="${!!S.kbF}"><i class="fa fa-filter" aria-hidden="true"></i> Lọc${nf?` (${nf})`:""} ${S.kbF?"▴":"▾"}</button><span class="chips2 kg-sw" role="group" aria-label="Kiểu thẻ"><button type="button" data-kgon="1" class="${S.kgon?"on":""}" aria-pressed="${S.kgon}" title="Thẻ gọn: thấy nhiều lô hơn">Gọn</button><button type="button" data-kgon="0" class="${S.kgon?"":"on"}" aria-pressed="${!S.kgon}" title="Thẻ đủ: hiện mọi nhãn">Đủ</button></span>
-    <span class="sum">${open.length} job đang mở${late?` · <button type="button" class="sumlink bad" data-kbsum="late" aria-haspopup="true">${late} đứng yên / quá hạn ▾</button>`:""}${blk?` · <button type="button" class="sumlink" data-kbsum="blk" aria-haspopup="true">${blk} có vướng mắc ▾</button>`:""}</span>
+    <span class="sum">${open.length} job đang mở${late?` · <button type="button" class="sumlink bad" data-kbsum="late" aria-haspopup="true">${late} job trễ ▾</button>`:""}${blk?` · <button type="button" class="sumlink" data-kbsum="blk" aria-haspopup="true">${blk} có vướng mắc ▾</button>`:""}</span>
     <div class="kb-f"${S.kbF?"":" hidden"}><select id="kbGroup" aria-label="Lọc theo FWD / công ty"><option value="__all">Tất cả FWD / cty (${S.jobs.length})</option>${groups.map(g=>`<option value="${esc(g)}" ${S.group===g?"selected":""}>${esc(g)}</option>`).join("")}</select>
     <select id="kbSvc" aria-label="Lọc theo loại dịch vụ"><option value="">Mọi dịch vụ</option>${SERVICES.map(s=>`<option value="${s}" ${S.svc===s?"selected":""}>${s} · ${SERVICE_NAME[s]}</option>`).join("")}</select>
     <button type="button" class="sm${S.bulkOn?" on":""}" data-bulk="toggle" title="Chọn nhiều thẻ để chuyển bước / giao việc cùng lúc">${svi("sqchk")}Chọn nhiều</button>
@@ -3675,9 +3660,9 @@ function renderLateBar(){
   const sum=""; // dải tóm tắt Việc riêng đã chuyển vào Báo cáo (mineRpHtml)
   const open=S.jobs.filter(j=>lateState(j));
   const none=open.filter(j=>lateState(j)==="none").length,pend=open.filter(j=>lateState(j)==="pend").length;
-  if(S.fLate){el.innerHTML=sum+`<div class="latebar f">Đang lọc job quá hạn ở 3 bước hải quan (${none+pend} job)<button class="ghost sm" data-late="off">Bỏ lọc</button></div>`;return}
+  if(S.fLate){el.innerHTML=sum+`<div class="latebar f">Đang lọc job trễ bước ở các bước hải quan (${none+pend} job)<button class="ghost sm" data-late="off">Bỏ lọc</button></div>`;return}
   if(!none&&!pend){el.innerHTML=sum;return}
-  const parts=[none?`<b>${none} job quá hạn chưa ghi lý do</b>`:"",pend?(boss()?`<b>${pend} lý do chờ bạn duyệt</b>`:`${pend} lý do chờ chủ sổ duyệt`):""].filter(Boolean).join(" · ");
+  const parts=[none?`<b>${none} job trễ bước chưa ghi lý do</b>`:"",pend?(boss()?`<b>${pend} lý do chờ bạn duyệt</b>`:`${pend} lý do chờ chủ sổ duyệt`):""].filter(Boolean).join(" · ");
   el.innerHTML=sum+`<div class="latebar">${svi("warn")}${parts}<button class="sm" data-late="on">Xem</button></div>`;
 }
 const lateSeen=new Set();let lateFirst=true;
@@ -3687,7 +3672,7 @@ function lateNotify(){
   const fresh=now.filter(j=>!lateSeen.has(j.id+"|"+lateState(j)));
   now.forEach(j=>lateSeen.add(j.id+"|"+lateState(j)));
   if(!fresh.length)return;
-  if(lateFirst){lateFirst=false;const dk="sojob.lateDay."+(me()||"x");try{if(localStorage.getItem(dk)===TODAY())return;localStorage.setItem(dk,TODAY())}catch(e){}toast(`⚠ ${now.length} job quá hạn ở bước hải quan cần xử lý.`);return}
+  if(lateFirst){lateFirst=false;const dk="sojob.lateDay."+(me()||"x");try{if(localStorage.getItem(dk)===TODAY())return;localStorage.setItem(dk,TODAY())}catch(e){}toast(`⚠ ${now.length} job trễ bước hải quan cần ghi lý do.`);return}
   toast(fresh.length===1?`⚠ ${fresh[0].code} vừa ${lateState(fresh[0])==="pend"?"có lý do chờ duyệt":"quá hạn ở “"+fresh[0].status+"”"}.`:`⚠ ${fresh.length} job vừa quá hạn / chờ duyệt.`);
 }
 setInterval(()=>{if(S.loaded){renderAll(false)}},5*60*1000); // cập nhật đồng hồ quá hạn
@@ -3708,9 +3693,9 @@ let dkSync=0;
 function dkSbPaint(){const el=$("#dkSb");if(!el)return;
   if(S.jobsServer&&navigator.onLine)dkSync=Date.now();
   const on=navigator.onLine,hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
-  const open=(S.jobs||[]).filter(j=>isOpen(j.status)),late=open.filter(j=>isOverdue(j)||["none","pend"].includes(lateState(j))).length;
+  const open=(S.jobs||[]).filter(j=>isOpen(j.status)),late=open.filter(isLate).length; // cùng cách đếm "Job trễ" với bảng Quy trình
   el.innerHTML=`<span><i class="dot ${on?"":"off"}"></i>${on?(dkSync?"Đã đồng bộ lúc "+hm(dkSync):"Đang kết nối…"):"Mất mạng: thay đổi sẽ gửi khi có mạng lại"}</span>`+
-    `<span>${mineOn()?svi("lock")+"Việc riêng":"Sổ chung"}</span><span><b>${open.length}</b> job đang mở${late?` · <span class="bad">${late} quá hạn</span>`:""}</span>`+
+    `<span>${mineOn()?svi("lock")+"Việc riêng":"Sổ chung"}</span><span><b>${open.length}</b> job đang mở${late?` · <span class="bad">${late} job trễ</span>`:""}</span>`+
     `<span class="sp"></span><span>${esc(window.SOJOB_USER||"")}</span><span>Bản ${APP_VER}</span>`}
 addEventListener("online",()=>{try{dkSbPaint()}catch(e){}});addEventListener("offline",()=>{try{dkSbPaint()}catch(e){}});
 
@@ -3760,9 +3745,6 @@ document.addEventListener("click",e=>{
   const sel=window.getSelection&&String(window.getSelection()||"");if(sel.trim())return; // đang có chữ được bôi chọn → không đóng
   detClose(false);
 });
-["click","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,()=>{if(mineOn()&&mineOpen())touchMine()},{passive:true,capture:true}));
-setInterval(()=>{if(mineOn()&&!mineOpen()){SPACE="team";try{localStorage.setItem(SPACE_LS,"team")}catch(e){}applySpace();renderAll(true);toast("Đã tự khoá Việc riêng sau 10 phút không dùng.")}},30000);
-document.addEventListener("visibilitychange",()=>{if(document.hidden||!mineOn()||mineOpen())return;SPACE="team";applySpace();renderAll(true)});
 $("#space").addEventListener("click",e=>{const b=e.target.closest("[data-space]");if(b&&b.dataset.space!==SPACE)setSpace(b.dataset.space)});
 $("#latebar").addEventListener("click",e=>{const x=e.target.closest("[data-xl]");if(x){x.dataset.xl==="in"?xlImport():xlExport();return}const b=e.target.closest("[data-late]");if(!b)return;S.fLate=b.dataset.late==="on";if(S.fLate&&S.view!=="board")S.view="board";renderAll(false)});
 $("#q").addEventListener("input",e=>{S.q=e.target.value;
@@ -4097,8 +4079,12 @@ D.addEventListener("click",e=>{
     logH(j,{kind:"note",note:"Duyệt lý do: "+j.lateAck.reason});queueSave(j);renderAll(true);toast("Đã duyệt, hết cảnh báo tới 00:00 hôm sau.");return}
   if(a==="lateNo"){if(!boss()||!j.lateAck)return;ask({title:"Không duyệt lý do",text:"Lý do: "+j.lateAck.reason,ok:"Trả về",fields:[{id:"n",label:"Ghi chú cho nhân viên (không bắt buộc)"}]}).then(v=>{if(!v||!j.lateAck)return;
     Object.assign(j.lateAck,{rejected:true,rejectNote:(v.n||"").trim()});logH(j,{kind:"note",note:"Không duyệt lý do: "+j.lateAck.reason+(v.n?" · "+v.n:"")});queueSave(j);renderAll(true)});return}
-  if(a==="share"){if(!boss())return;j.shared=!j.shared;logH(j,{kind:"note",note:j.shared?"Chuyển sang Sổ chung":"Chuyển về Việc riêng"});queueSave(j);applySpace();renderAll(true);
-    toast(j.shared?"Đã chuyển "+j.code+" sang Sổ chung: nhân viên thấy và làm cùng.":"Đã chuyển "+j.code+" về Việc riêng: nhân viên không thấy nữa.");return}
+  if(a==="share"){if(!boss())return;
+    /* Việc riêng → Sổ chung: hỏi lại trước (bấm nhầm là nhân viên thấy ngay), rồi cho Hoàn tác */
+    const flip=()=>{j.shared=!j.shared;logH(j,{kind:"note",note:j.shared?"Chuyển sang Sổ chung":"Chuyển về Việc riêng"});queueSave(j);applySpace();renderAll(true)};
+    if(j.shared){flip();toast("Đã chuyển "+j.code+" về Việc riêng: nhân viên không thấy nữa.");return}
+    ask({title:"Chuyển sang Sổ chung?",text:"Job "+j.code+" sẽ hiện cho tất cả nhân viên (cả tin nhắn, báo giá, lịch sử).",ok:"Chuyển sang Sổ chung",danger:true}).then(v=>{if(!v||j.shared)return;flip();
+      toast("Đã chuyển "+j.code+" sang Sổ chung.",{act:"Hoàn tác",fn:()=>{if(j.shared)flip()}})});return}
   if(a==="del"){if(!boss())return;
     if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="Bấm lần nữa để xoá vĩnh viễn";setTimeout(()=>{if(b.isConnected){b.classList.remove("arm");b.textContent="Xoá job"}},4000);return}
     const id=j.id,path="jobs/"+id;S.jobs=S.jobs.filter(x=>x.id!==id);S.all=S.all.filter(x=>x.id!==id);S.sel=null;clearTimeout(timers[path]);delete timers[path];dirty.delete(path);
@@ -5041,9 +5027,9 @@ function todayData(){
     {k:"kt",ic:svi("hour"),t:"Tờ khai đứng yên quá 24 giờ",d:"Cùng một trạng thái hải quan hơn 24 giờ: hỏi hải quan hoặc kho bãi xem vướng gì",js:pool.filter(j=>tkStuck(j)),cls:"warn",why:j=>`${j.tkCheck.status} · ${Math.round((Date.now()-j.tkCheck.since)/3600e3)} giờ`},
     {k:"mv",ic:svi("pkg"),t:"Thông quan, chưa lấy mã vạch",d:"Lấy mã vạch rồi bấm “Đã lấy mã vạch”",js:pool.filter(j=>mvMissing(j)&&!tqDone(j)),cls:"warn",act:j=>canEdit()?{k:"mv",lb:"✓ Đã lấy mã vạch"}:null},
     {k:"dem",ic:svi("alarm"),t:"Sắp hết hạn lưu bãi / trả rỗng / cut-off",d:"Còn 2 ngày trở xuống hoặc đã quá: điều xe, trả rỗng hoặc báo khách",js:pool.filter(j=>{const d=dueNext(j);return d&&d.days<=2}).sort((a,b)=>dueNext(a).days-dueNext(b).days),cls:"bad",why:j=>dueNext(j).text},
-    {k:"od",ic:svi("warn"),t:"Quá hạn",d:"Ghi lý do hoặc gia hạn",js:pool.filter(j=>isOverdue(j)),cls:"bad",why:j=>{const s=odState(j),a=j.odAck||{};return s==="pend"?"Lý do chờ duyệt: "+a.reason:s==="ok"?"Lý do đã duyệt: "+a.reason:""},act:j=>{const s=odState(j);return s==="pend"&&boss()?{k:"open",lb:"Duyệt lý do"}:s==="none"&&canEdit()?{k:"lydo",lb:"✎ Ghi lý do"}:null}},
+    {k:"od",ic:svi("warn"),t:"Trễ hạn xử lý",d:"Đã qua hạn xử lý: ghi lý do hoặc gia hạn",js:pool.filter(j=>isOverdue(j)),cls:"bad",why:j=>{const s=odState(j),a=j.odAck||{};return s==="pend"?"Lý do chờ duyệt: "+a.reason:s==="ok"?"Lý do đã duyệt: "+a.reason:""},act:j=>{const s=odState(j);return s==="pend"&&boss()?{k:"open",lb:"Duyệt lý do"}:s==="none"&&canEdit()?{k:"lydo",lb:"✎ Ghi lý do"}:null}},
     {k:"due",ic:svi("alarm"),t:"Đến hạn hôm nay",d:"",js:pool.filter(j=>j.deadline===T)},
-    {k:"st",ic:svi("hour"),t:"Đứng yên quá lâu",d:"Nằm ở một bước quá số ngày cho phép",js:pool.filter(j=>!isOverdue(j)&&isLate(j)),cls:"warn"},
+    {k:"st",ic:svi("hour"),t:"Trễ bước",d:"Nằm ở một bước quá số ngày cho phép",js:pool.filter(j=>!isOverdue(j)&&isLate(j)),cls:"warn"},
     {k:"urg",ic:svi("zap"),t:"Lô gấp",d:"",js:pool.filter(j=>j.priority==="Gấp"&&!isOverdue(j)&&j.deadline!==T)},
     {k:"blk",ic:svi("stop"),t:"Đang vướng mắc",d:"",js:pool.filter(j=>!!j.blocker),cls:"warn",why:j=>j.blocker},
     {k:"ret",ic:svi("back"),t:"Bị trả về",d:"",js:pool.filter(j=>!!j.returnNote),cls:"bad",why:j=>j.returnNote},
@@ -5065,11 +5051,12 @@ function renderToday(el){
   const line=(j,w,g)=>{const nx=canEdit()?tkNext(j):null,ac=g&&g.act?g.act(j):null;return `<div class="td-row"><button type="button" class="td-i" data-tdopen="${esc(j.id)}"><span class="mono">${esc(j.code)}</span><b>${esc(j.title||"(chưa có tiêu đề)")}</b><small>${esc(j.status)}${typeof w==="function"&&w(j)?` · ${esc(String(w(j)).slice(0,120))}`:""}${j.deadline?` · hạn ${esc(dmy(j.deadline))}`:""}${j.debitDate&&!j.paidDate?` · debit ${esc(fmt(j.debitAmount,"VND"))} gửi ${esc(dmy(j.debitDate))}`:""}${team()?` · ${svi("user")}${esc(whoName(whoOf(j)))}`:""}</small></button>${nx?`<button type="button" class="primary sm td-nx" data-tdnx="${esc(j.id)}" data-to="${esc(nx)}" title="Chuyển ${esc(j.code)} sang bước ${esc(nx)}">→ ${esc(nx)}</button>`:""}${ac?`<button type="button" class="${nx?"ghost":"primary"} sm td-act" data-tdact="${ac.k}" data-id="${esc(j.id)}">${esc(ac.lb)}</button>`:""}</div>`};
   const sec=g=>g.js.length?`<section class="td-g ${g.cls||""}"><h3>${g.ic} ${esc(g.t)} <span class="mono">${g.js.length}</span></h3>${g.d?`<p>${esc(g.d)}</p>`:""}${g.js.slice(0,30).map(j=>line(j,g.why,g)).join("")}</section>`:"";
   const tg=D.tags.length?`<section class="td-g tag"><h3>${svi("bell")}Nhắc đến bạn <span class="mono">${D.tags.length}</span></h3>${D.tags.slice(0,20).map(m=>`<button type="button" class="td-i" ${m.job?`data-tdopen="${esc(m.job.id)}"`:'data-tdteam="1"'}><span class="mono">${esc(m.job?m.job.code:"Chat chung")}</span><b>${esc(nmClean(m.byName||m.by))}: ${emoIc(esc(String(m.text||"").slice(0,90)))}</b><small>${esc(tmTime(m.at))}</small></button>`).join("")}</section>`:"";
-  const K=S.todayK&&D.G.some(g=>g.k===S.todayK)?S.todayK:"";
-  const tileKs=["od","due","tq",D.G.some(g=>g.k==="pay")?"pay":"st"],TL={od:["Quá hạn","warn","bad"],due:["Đến hạn hôm nay","alarm","due"],tq:["Đã thông quan","okc","ok"],pay:["Chờ thu tiền","wallet","pay"],st:["Đứng yên lâu","hour","st"]};
-  const tiles=`<div class="tdw">${tileKs.map(k=>{const g=D.G.find(x=>x.k===k),n=g?g.js.length:0,[lb,icn,cls]=TL[k];
+  const K=S.todayK&&(S.todayK==="late"||D.G.some(g=>g.k===S.todayK))?S.todayK:"";
+  const tileKs=["late","due","tq",D.G.some(g=>g.k==="pay")?"pay":"blk"],TL={late:["Job trễ","warn","bad"],blk:["Đang vướng mắc","stop","st"],od:["Trễ hạn xử lý","warn","bad"],due:["Đến hạn hôm nay","alarm","due"],tq:["Đã thông quan","okc","ok"],pay:["Chờ thu tiền","wallet","pay"],st:["Đứng yên lâu","hour","st"]};
+  const tkG=k=>k==="late"?D.G.filter(g=>g.k==="od"||g.k==="st"):D.G.filter(g=>g.k===k);
+  const tiles=`<div class="tdw">${tileKs.map(k=>{const n=k==="late"?new Set(tkG(k).flatMap(g=>g.js)).size:(tkG(k)[0]||{js:[]}).js.length,[lb,icn,cls]=TL[k];
     return `<button type="button" class="ghost tdw-i ${cls}${K===k?" on":""}${n?"":" zero"}" data-tdk="${k}" aria-pressed="${K===k}"><span class="tdw-ic">${svi(icn)}</span><b>${n}</b><span class="tdw-l">${lb}</span></button>`}).join("")}</div>`;
-  const body=K?`<div class="tdw-f">Đang lọc: <b>${esc(TL[K]?TL[K][0]:"")}</b><button type="button" class="ghost sm" data-tdk="">Xem tất cả</button></div>`+D.G.filter(g=>g.k===K).map(sec).join(""):tg+D.G.map(sec).join("");
+  const body=K?`<div class="tdw-f">Đang lọc: <b>${esc(TL[K]?TL[K][0]:"")}</b><button type="button" class="ghost sm" data-tdk="">Xem tất cả</button></div>`+tkG(K).map(sec).join(""):tg+D.G.map(sec).join("");
   el.dataset.v="today";
   el.innerHTML=`<div class="td"><div class="td-h"><div><h2>${svi("sun")}Hôm nay</h2><span class="muted">${esc(dd)}</span></div>
     ${team()&&SPACE!=="mine"?`<div class="chips2 td-sw"><button type="button" data-tdall="0" class="${D.all?"":"on"}">Của tôi</button><button type="button" data-tdall="1" class="${D.all?"on":""}">Cả nhóm</button></div>`:""}</div>
@@ -5140,14 +5127,14 @@ document.addEventListener("pointerdown",e=>{const h=e.target.closest(".col-rz");
   h.addEventListener("pointermove",mv);h.addEventListener("pointerup",up)});
 // bấm đúp mép cột: cột đó về độ rộng chung
 document.addEventListener("dblclick",e=>{const h=e.target.closest(".col-rz");if(h)kbColSet(h.closest(".col"),null,true)});
-/* Quy trình: bấm "đứng yên / quá hạn" hoặc "có vướng mắc" để xem danh sách job */
+/* Quy trình: bấm "job trễ" hoặc "có vướng mắc" để xem danh sách job */
 function kbSumPop(btn){
   document.getElementById("kbsumpop")?.remove();
   const k=btn.dataset.kbsum,open=visibleJobs(true).filter(j=>isOpen(j.status));
   const js=k==="late"?open.filter(isLate):open.filter(j=>j.blocker);
   const why=j=>{if(k==="blk")return "⚠ "+j.blocker;const ll=lateLine(j);return ll?ll.text:(isOverdue(j)?"Quá hạn "+(-dayDiff(j.deadline))+" ngày":"")};
   const p=document.createElement("div");p.id="kbsumpop";p.className="kbsumpop";p.setAttribute("role","dialog");p.setAttribute("aria-label",btn.textContent);
-  p.innerHTML=`<div class="ksp-h"><b>${k==="late"?"Đứng yên / quá hạn":"Có vướng mắc"} (${js.length})</b><button type="button" class="ghost sm" data-ksp-x aria-label="Đóng">✕</button></div>`+
+  p.innerHTML=`<div class="ksp-h"><b>${k==="late"?"Job trễ (trễ hạn hoặc trễ bước)":"Có vướng mắc"} (${js.length})</b><button type="button" class="ghost sm" data-ksp-x aria-label="Đóng">✕</button></div>`+
     js.map(j=>`<button type="button" class="ksp-i" data-ksp="${esc(j.id)}"><span class="mono">${esc(j.code)}</span><b>${esc(j.title||"(chưa có tiêu đề)")}</b><small>${esc(j.status)}${team()?` · ${svi("user")}${esc(whoName(whoOf(j)))}`:""}</small><small class="why">${esc(why(j))}</small></button>`).join("");
   document.body.appendChild(p);
   const r=btn.getBoundingClientRect();p.style.top=Math.min(r.bottom+6,innerHeight-80)+"px";p.style.left=Math.max(8,Math.min(r.left,innerWidth-p.offsetWidth-8))+"px";
@@ -5881,7 +5868,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-05n";
+const APP_VER="2026-12-06a";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
