@@ -71,7 +71,7 @@ window.sojobBig();</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sổ Job">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Open+Sans:wght@400;600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Open+Sans:wght@400;600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 <style>
 /* Layout: bàn điều phối 3 cột — nhóm FWD | danh sách / bảng quy trình / kế hoạch | phiếu job */
@@ -81,7 +81,7 @@ window.sojobBig();</script>
   --ok:#2F8A3E; --ok-soft:#DDF1E0; --warn:#9A6A10; --warn-soft:#F8EFD6; --bad:#B42318; --bad-soft:#FBE3E0; --info:#1C5FA8; --info-soft:#DCE8F6;
   --violet:#0E6C76; --violet-soft:#D6EDEF;
   --f-body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
-  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --f-mono:var(--f-body);
   --r:8px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
@@ -474,6 +474,8 @@ body.view-board .kb-fab{display:block}
 .task input[type=text]{border-color:transparent;padding:4px 6px}
 .task input[type=text]:hover,.task input[type=text]:focus{border-color:var(--line)}
 .task.done input[type=text]{text-decoration:line-through;color:var(--muted)}
+.task .t-tx{padding:7px 4px;font-size:15px;line-height:1.4;cursor:pointer;overflow-wrap:anywhere}.task.done .t-tx{text-decoration:line-through;color:var(--muted)}
+.task .t-ed{width:34px;height:34px;padding:0!important;display:flex;align-items:center;justify-content:center;color:var(--muted)!important}.task .t-ed:hover{color:var(--accent)!important}.task .t-ed .svi{width:17px;height:17px;margin:0}
 .x{border:0;background:transparent;color:var(--muted);padding:2px 6px}
 .x:hover{color:var(--bad)}
 .prog{height:4px;background:var(--surface-2);border-radius:2px;overflow:hidden}
@@ -1718,7 +1720,7 @@ html.ios button.primary:hover:not(:disabled),html.ios button.debitbtn:hover:not(
 html.ios button:active:not(:disabled){transform:scale(.97)!important;box-shadow:none!important;filter:brightness(.94)}
 html.ios :where(button.ghost){border-radius:10px;color:var(--accent)}
 html.ios :where(button.ghost.danger){color:var(--bad)}
-html.ios button.back{background:transparent!important;color:var(--accent)!important;border:0!important;font-weight:500!important;padding-left:4px!important}
+html.ios button.back{background:var(--accent)!important;color:#fff!important;border:0!important;font-weight:600!important;font-size:15px!important;padding:8px 16px 8px 12px!important;border-radius:10px!important;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 html.ios .kb-fab{background:var(--accent)!important;box-shadow:0 8px 24px rgba(0,122,255,.35)!important}
 html.ios button.primary .fa,html.ios button.debitbtn .fa,html.ios button.tkbtn .fa,html.ios button.go .fa,html.ios #btnManual .fa{color:#fff}
 /* ô nhập: nền xám nhạt, không viền, bo 10px; khi gõ: nền trắng + viền xanh */
@@ -2090,13 +2092,13 @@ html.ios[data-theme="dark"] .ds-grid>div{border-bottom:.5px solid rgba(84,84,88,
 html.ios[data-theme="dark"] .modal .sheet{background:#1C1C1E!important;box-shadow:none!important}
 html.ios[data-theme="dark"] .det-bar{background:rgba(28,28,30,.82)!important;border-top-color:rgba(84,84,88,.6)!important}
 
-/* ===== Giao diện Mây (mặc định từ 12/2026; ?may=0 tắt). Đè lên lớp ios: nền xám nhạt, thẻ trắng viền mảnh + bóng nhẹ, màu nhấn tím-xanh, chữ Inter, mã số JetBrains Mono. Màn rộng ≥1100px: thanh bên trái (các màn + chọn sổ) và hàng ô số. Bản tối kiểu "Đêm". ===== */
+/* ===== Giao diện Mây (mặc định từ 12/2026; ?may=0 tắt). Đè lên lớp ios: nền xám nhạt, thẻ trắng viền mảnh + bóng nhẹ, màu nhấn tím-xanh, chữ Inter, mã số cùng chữ Inter (số thẳng cột). Màn rộng ≥1100px: thanh bên trái (các màn + chọn sổ) và hàng ô số. Bản tối kiểu "Đêm". ===== */
 html.ios.may{--bg:#F6F7F9;--surface:#fff;--surface-2:#F9FAFB;--ink:#0F1115;--muted:#5C6370;--line:#E8E9ED;--line-2:#DCDEE3;
   --accent:#5B5BF0;--accent-2:#7A5BF0;--accent-ink:#fff;--accent-soft:#EEEEFE;--primary:#5B5BF0;--info:#4B4BE0;--info-soft:#EEEEFE;--nav:#5B5BF0;--row-sel:#5B5BF0;--step-on:#5B5BF0;--violet:#7A5BF0;
   --ios-fill:#EEF0F3;--ios-fill2:#E4E6EB;--ios-glass:rgba(255,255,255,.9);--ios-sel:#fff;--ios-pop:#fff;
   --side:#fff;--side-act:#F1F1FE;--side-act-ink:#4B4BE0;--may-col:#EFF0F3;--may-kpi-bd:#E8E9ED;
   --sh:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06);--sh-h:0 8px 24px rgba(16,24,40,.10),0 2px 6px rgba(16,24,40,.06);
-  --f-body:"Inter","Be Vietnam Pro",system-ui,"Segoe UI",sans-serif;--f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+  --f-body:"Inter","Be Vietnam Pro",system-ui,"Segoe UI",sans-serif;--f-mono:var(--f-body)}
 @media (prefers-color-scheme:dark){html.ios.may:not([data-theme="light"]){--bg:#0A0B0E;--surface:#15171C;--surface-2:#1A1C22;--ink:#EDEEF1;--muted:#9BA1AC;--line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.13);
   --accent:#7C7CFF;--accent-2:#A07CFF;--accent-ink:#0A0B0E;--accent-soft:rgba(124,124,255,.16);--primary:#7C7CFF;--info:#9C9CFF;--info-soft:rgba(124,124,255,.16);--nav:#7C7CFF;--row-sel:#7C7CFF;--step-on:#7C7CFF;
   --ios-fill:rgba(255,255,255,.06);--ios-fill2:rgba(255,255,255,.1);--ios-glass:rgba(14,15,19,.88);--ios-sel:#262832;--ios-pop:#1A1C22;
@@ -2108,7 +2110,7 @@ html.ios.may[data-theme="dark"]{--bg:#0A0B0E;--surface:#15171C;--surface-2:#1A1C
   --side:#0E0F13;--side-act:rgba(124,124,255,.15);--side-act-ink:#B9B9FF;--may-col:#111216;--may-kpi-bd:rgba(255,255,255,.06);
   --sh:0 0 0 1px rgba(255,255,255,.06);--sh-h:0 0 0 1px rgba(124,124,255,.35),0 10px 30px rgba(0,0,0,.5)}
 html.ios.may body{background:var(--bg);font-family:var(--f-body);letter-spacing:-.006em}
-html.ios.may .mono,html.ios.may .kcode{font-family:var(--f-mono)!important;letter-spacing:-.01em}
+html.ios.may .mono,html.ios.may .kcode{font-family:var(--f-body)!important;font-variant-numeric:tabular-nums;letter-spacing:0}
 /* thanh trên */
 html.ios.may .top{background:var(--ios-glass)!important;border-bottom:1px solid var(--line)!important}
 html.ios.may .top .brand b{font-weight:700;letter-spacing:-.01em}
@@ -2663,7 +2665,7 @@ function nextCode(){
   return `${p}-${tag}${pad(n+1)}`;
 }
 function newId(){try{if(db)return db.collection("jobs").doc().id}catch(e){}return "j"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-function tplTasks(type){return team()?[]:(S.tpl[type]||[]).map(t=>({text:t,done:false}))} // nhiều người dùng: đã thay checklist bằng khung Trao đổi
+function tplTasks(type){return []} // Việc cần làm để trống, nhân viên tự gõ (không tự thêm checklist mẫu)
 /* tự nhận theo MST: học từ lô cũ cùng MST trong cùng sổ (gồm dòng nhập từ Excel tổng hợp tờ khai); chỉ điền ô đang trống */
 const mstKey=m=>{const d=String(m||"").replace(/\D/g,"");return d.length===10||d.length===13?d:""};
 function mstPast(j){const k=mstKey(j.mst);if(!k)return [];const mine=isMine(j);
@@ -3464,9 +3466,11 @@ function renderDetail(force){
   ${odBox(j)}
   ${team()?chatSec(j):`<div class="sec"><h3>Việc cần làm <span class="mono">${done}/${tasks.length}</span></h3>
     ${tasks.length?`<div class="prog"><i style="width:${done/tasks.length*100}%"></i></div>`:""}
-    ${tasks.map((t,i)=>`<div class="task ${t.done?"done":""}"><input type="checkbox" id="t-c-${i}" data-tdone="${i}" ${t.done?"checked":""} aria-label="Xong"><input type="text" id="t-${i}" data-t="${i}" value="${esc(t.text)}"><button class="x" data-act="tdel" data-i="${i}" aria-label="Xoá việc">✕</button></div>`).join("")}
+    ${tasks.map((t,i)=>`<div class="task ${t.done?"done":""}${S.tEdit===j.id+":"+i?" ed":""}"><input type="checkbox" id="t-c-${i}" data-tdone="${i}" ${t.done?"checked":""} aria-label="Xong">${S.tEdit===j.id+":"+i
+      ?`<input type="text" id="t-${i}" data-t="${i}" value="${esc(t.text)}" placeholder="Xoá hết chữ để bỏ việc này"><button class="x" data-act="tdel" data-i="${i}" aria-label="Xoá việc" title="Xoá việc">✕</button>`
+      :`<label class="t-tx" for="t-c-${i}">${esc(t.text)}</label><button type="button" class="ghost sm t-ed" data-tedit="${i}" aria-label="Sửa việc" title="Sửa">${svi("pen")}</button>`}</div>`).join("")}
     <div class="task"><span></span><input type="text" id="t-new" placeholder="+ Thêm việc, Enter để lưu"><span></span></div>
-    <div class="acts">${missing?`<button class="sm" data-act="applyTpl">Thêm ${missing} bước mẫu “${esc(j.type)}”</button>`:""}${tasks.length?`<button class="ghost sm" data-act="saveTpl">Lưu checklist này làm mẫu “${esc(j.type)}”</button>`:""}</div>
+
   </div>`}
   ${lotSec(j)}
   <div class="sec"><h3>Báo giá <span class="acts"><button class="ghost sm" data-act="fillPrices">Điền giá lần trước</button><button class="ghost sm${QADD==="fee"?" on":""}" data-act="qadd" aria-expanded="${QADD==="fee"}">+ Thêm phí ▾</button><button class="ghost sm${QADD==="ch"?" on":""}" data-act="qaddch" aria-expanded="${QADD==="ch"}">+ Chi hộ ▾</button></span></h3>
@@ -3899,6 +3903,13 @@ D.addEventListener("keydown",e=>{
   if(e.target.id==="chatTxt"&&e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();const j=cur();if(j)chatSend(j);return}
   if(e.target.id==="t-new"&&e.key==="Enter"&&e.target.value.trim()){const j=cur();(j.tasks=j.tasks||[]).push({text:e.target.value.trim(),done:false});queueSave(j);renderAll(true);$("#t-new")?.focus()}
 });
+/* sửa một việc: bấm bút → ô nhập; Enter / bấm ra ngoài là xong; xoá hết chữ là bỏ việc */
+function tEditEnd(){const k=S.tEdit;if(!k)return;S.tEdit=null;const [id,i]=k.split(":"),j=S.all.find(x=>x.id===id);
+  if(j&&j.tasks&&j.tasks[+i]&&!String(j.tasks[+i].text||"").trim()){j.tasks.splice(+i,1);queueSave(j)}if(cur()===j)renderAll(true)}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tedit]");if(!b)return;const j=cur();if(!j)return;
+  S.tEdit=j.id+":"+b.dataset.tedit;renderDetail(true);const x=document.getElementById("t-"+b.dataset.tedit);if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length)}});
+D.addEventListener("keydown",e=>{if(e.target.dataset&&e.target.dataset.t!==undefined&&(e.key==="Enter"||e.key==="Escape")&&!e.isComposing){e.preventDefault();e.target.blur()}});
+D.addEventListener("focusout",e=>{if(!(e.target.dataset&&e.target.dataset.t!==undefined))return;const k=S.tEdit;setTimeout(()=>{if(S.tEdit===k&&!document.activeElement?.closest(".task.ed"))tEditEnd()},180)});
 /* ---------- xem ảnh gốc ngay trong app (trình duyệt chặn mở ảnh data: ở tab mới) ---------- */
 function openLightbox(list,i){
   let k=i;const d=document.createElement("div");d.className="lb";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
@@ -3932,7 +3943,7 @@ D.addEventListener("click",e=>{
   if(a==="mailJob"){mailForJob(cur());return}
   if(a==="stpop"){const p=D.querySelector("#stpop");if(p){p.hidden=!p.hidden;b.setAttribute("aria-expanded",String(!p.hidden));if(!p.hidden)p.querySelector(".stp-next,.stages button.now")?.focus()}return}
   if(!j)return;
-  if(a==="tdel"){j.tasks.splice(+b.dataset.i,1);queueSave(j);renderAll(true)}
+  if(a==="tdel"){S.tEdit=null;j.tasks.splice(+b.dataset.i,1);queueSave(j);renderAll(true)}
   if(a==="applyTpl"){const have=new Set((j.tasks||[]).map(t=>normName(t.text)));const add=(S.tpl[j.type]||[]).filter(t=>!have.has(normName(t))).map(t=>({text:t,done:false}));j.tasks=add.concat(j.tasks||[]);queueSave(j);renderAll(true);toast(`Đã thêm ${add.length} bước mẫu.`)}
   if(a==="saveTpl"){S.tpl[j.type]=(j.tasks||[]).map(t=>t.text).filter(Boolean);saveTpl();renderAll(true);toast(`Đã lưu ${S.tpl[j.type].length} bước làm mẫu “${j.type}”.`)}
   if(a==="qadd"||a==="qaddch"){const k=a==="qadd"?"fee":"ch";QADD=QADD===k?null:k;renderDetail(true);return}
@@ -5708,7 +5719,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-05c";
+const APP_VER="2026-12-05d";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
@@ -6127,8 +6138,7 @@ function normalize(r){
   const dl=/^\d{4}-\d{2}-\d{2}$/.test(s(r.deadline))?s(r.deadline):"";
   const list=v=>Array.isArray(v)?v:(v?[v]:[]);
   const type=pick(r.type,TYPES,"Khác");
-  const tasks=tplTasks(type),have=new Set(tasks.map(t=>normName(t.text)));
-  list(r.tasks).map(t=>s(typeof t==="object"&&t?t.text:t)).filter(t=>t&&!have.has(normName(t))).slice(0,8).forEach(t=>{if(!have.has(normName(t))){have.add(normName(t));tasks.push({text:t,done:false})}});
+  const tasks=[];
   const quote=list(r.quote).filter(q=>q&&typeof q==="object").map(q=>({name:s(q.name),qty:num(q.qty)||1,unit:s(q.unit),price:num(q.price),currency:CURS.includes(s(q.currency))?s(q.currency):"VND"})).filter(q=>q.name).slice(0,25);
   const fwd=s(r.fwd),company=s(r.company),key=fwd||company||NOGROUP;
   quote.forEach(q=>{if(!q.price){const h=lastPrice(q.name,key,null);if(h){q.price=h.price;q.currency=h.currency;if(!q.unit)q.unit=h.unit}}});
