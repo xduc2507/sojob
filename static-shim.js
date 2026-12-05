@@ -156,7 +156,7 @@
     throw { code: "sampling_disabled", message: "Bản dùng thử không có AI. Đăng nhập bản online để AI đọc ảnh, hoặc bấm “Đọc chữ (miễn phí)”." };
   }
   /* AI miễn phí: máy chủ Apps Script của sổ gọi Google Gemini (key giấu ở máy chủ), chỉ thành viên sổ dùng được */
-  const AI_URL = "https://script.google.com/macros/s/AKfycbybwZjSrdEh0xrt0MFKtbwh6dEfCCJuldpqVrQSAgP4e14RwZZs04FB_fPUZ7vKRFP2XQ/exec";
+  const AI_URL = "https://script.google.com/macros/s/AKfycbx-FOdffH6f0eEgM5IDNO7NavUe72wHahRBErwehN2zNTIxETteaUxGrhq0YkrvqS5Pbw/exec";
   /* đang ở Việc riêng của chủ sổ: máy chủ dùng Claude API trả phí (nếu đã cài CLAUDE_KEY) thay cho Gemini miễn phí */
   const rieng = () => { try { return !!(window.sojobRieng && window.sojobRieng()); } catch (e) { return false; } };
   async function sampleServer(input, opts) {
