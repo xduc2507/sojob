@@ -4081,7 +4081,7 @@ function lotSec(j){
   const dueBlk=truck?"":`<div class="sub due-h">Hạn cont${dn?` <span class="due-l ${dn.cls}">${svi("alarm")}${esc(dn.text)}</span>`:""}</div>
     <div class="lg cg">${xk?LF("cutoff","Cut-off",j.cutoff,"","","date"):LF("lfd","Hạn lưu bãi (miễn phí cuối)",j.lfd,"","","date")}${LF("det","Hạn trả rỗng",j.det,"","","date")}${LF("emptyAt","Đã trả rỗng ngày",j.emptyAt,"","","date")}</div>`;
   const mineBlk=spaceOn()&&isMine(j)?`<div class="sub">Việc riêng · thu chi</div>
-    <div class="row1"><b>Thực hiện</b>${chips2("doer",["R","Tuấn","CHUNG THÁNG"],j.doer||"",["Tự trình (R)","Tuấn · 50k/tk","Chung tháng"])}</div>
+    <div class="row1"><b>Thực hiện</b>${chips2("doer",["R","Tuấn","CHUNG THÁNG"],j.doer||"",["Tự trình HQ","Tuấn","CHUNG THÁNG"])}</div>
     <div class="g2">${LF("qty","Số lượng (cont / kiện)",j.qty,"VD: 2")}${LF("debitAmount","Thu (đ)",num(j.debitAmount)?fmt(j.debitAmount,"VND"):"","VD: 500.000")}${LF("cost","Chi (đ)",j.cost?fmt(j.cost,"VND"):"","VD: 300.000")}</div>
     <p style="margin:8px 0 0;font-size:14px">Lãi: <b>${fmt(num(j.debitAmount)-num(j.cost),"VND")}</b> đ${j.doer==="Tuấn"?` · trả Tuấn ${fmt(FEE_TUAN,"VND")} đ`:""}</p>`:"";
   if(vw)return `<div class="sec lot">${head}${needBar(j)}${hq?tkCard(j,lotView(j)):`<div class="tk-card">${lotView(j)}</div>`}${mineBlk}${more}</div>`;
@@ -4740,7 +4740,7 @@ function sumModeHtml(){return `<div class="sm-mode sm-book" role="group" aria-la
 function renderCust(el){
   const {from,G,T,lim}=custData(),v=x=>x?fmt(x,"VND"):"",ml=m=>m.slice(5)+"/"+m.slice(0,4);
   const sw0=el.querySelector(".sm-w"),scr=sw0&&el.dataset.v==="kh"?[sw0.scrollTop,sw0.scrollLeft]:null;el.dataset.v="kh";
-  const doer=[["","Tất cả"],["R","R · tự trình"],["Tuấn","Tuấn"],["CHUNG THÁNG","Chung tháng"]];
+  const doer=[["","Tất cả"],["R","Tự trình HQ"],["Tuấn","Tuấn"],["CHUNG THÁNG","CHUNG THÁNG"]];
   el.innerHTML=`<div class="rp sm"><div class="rp-h sm-h">${sumModeHtml()}
       <div class="sm-fw" role="group" aria-label="Kỳ">${CUST_RANGES.map(([k,l])=>`<button class="${S.custRange===k?"on":""}" data-crange="${k}">${l}</button>`).join("")}</div>
       <button class="primary" id="custXlsx">${ic("xlsx")}Xuất Excel</button>
@@ -5624,7 +5624,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-05f";
+const APP_VER="2026-12-05g";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
