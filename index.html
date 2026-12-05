@@ -2183,6 +2183,9 @@ html.big button.sm{min-height:36px}
 #detail .sec.fold>h3{cursor:pointer;margin-bottom:0}
 #detail .sec.fold>h3 .acts,#detail .sec.fold>h3 .srcadd{display:none}
 .fold-t{font-size:12.5px;font-weight:600;color:var(--primary);margin-left:8px}
+#detail .sec[data-fk]:not(.fold)>h3 .fold-t.up{cursor:pointer;margin-left:auto;padding:4px 10px;border-radius:999px;background:rgba(0,122,255,.08)}
+#detail .sec[data-fk]:not(.fold)>h3 .fold-t.up:hover{background:rgba(0,122,255,.16)}
+#detail .sec[data-fk]:not(.fold)>h3:has(.fold-t.up)>.fold-t.up~*{margin-left:8px}
 
 /* ===== Giao diện macOS (12/2026): tab nằm trên trong thanh kính mờ, ô số kiểu Lời nhắc; chỉ áp cho màn từ 1024px, điện thoại giữ như cũ. ?mac=0 tắt, ?mac=1 bật ===== */
 @media (min-width:1024px){
@@ -2259,6 +2262,8 @@ html.ios.mac .kb .col-b{background:transparent!important;padding:8px 8px 8px!imp
 html.ios.mac .kb .col-h{padding-bottom:0!important}
 /* cột Hoàn thành: thẻ trắng thì chữ phải tối (luật cũ tô chữ trắng cho thẻ xanh) */
 html.ios.mac .kb .col.c11 .kc{color:#1D1D1F!important}
+html.ios.mac .kb .col.c11 .kc .t,html.ios.mac .kb .col.c11 .kc .who{color:#1D1D1F!important}
+html.ios.mac .kb .col.c11 .kc .tg span{background:rgba(52,199,89,.14)!important;color:#1E7A3C!important}
 html.ios.mac .kb .col.c11 .kc .kd-l,html.ios.mac .kb .col.c11 .kc .ds,html.ios.mac .kb .col.c11 .kc .tm,html.ios.mac .kb .col.c11 .kc .who .co{color:#6E6E73!important;opacity:1!important}
 /* cột trống: dải dọc hẹp */
 html.ios.mac .kb .col.cempty:not(.over):not(.open){flex:0 0 46px!important;width:46px!important;min-width:46px!important;max-width:46px!important;padding:0!important;cursor:pointer;overflow:hidden}
@@ -4377,10 +4382,15 @@ function stepFold(j){const i=stIdx(j.status),F=new Set();if(!isOpen(j.status)||i
 /* mục Báo giá / Lịch sử trong phiếu: thu gọn khi chưa cần ở bước này, bấm tiêu đề để mở */
 function secFold(el,j){const i=stIdx(j.status),K=S.secOpen||(S.secOpen={});
   el.querySelectorAll(":scope>.d>.sec>h3").forEach(h=>{const t=h.textContent.trim(),k=/^Báo giá/.test(t)?"bg":/^Lịch sử/.test(t)?"ls":"";if(!k)return;
-    const fold=!K[j.id+k]&&(k==="ls"||(isOpen(j.status)&&i>=stIdx("Nhận & kiểm tra chứng từ")&&i<=stIdx("Đang vận chuyển")));
-    const s=h.parentElement;s.classList.toggle("fold",fold);s.dataset.fk=k;if(fold&&!h.querySelector(".fold-t"))h.insertAdjacentHTML("beforeend",`<span class="fold-t">▸ bấm để mở</span>`)})}
-document.addEventListener("click",e=>{const h=e.target.closest("#detail .sec.fold>h3");if(!h||e.target.closest("button,a,input,select"))return;const s=h.parentElement,j=cur();if(!j)return;
-  (S.secOpen||(S.secOpen={}))[j.id+s.dataset.fk]=1;s.classList.remove("fold");h.querySelector(".fold-t")?.remove()});
+    const st=K[j.id+k],fold=st===1?false:st===-1?true:(k==="ls"||(isOpen(j.status)&&i>=stIdx("Nhận & kiểm tra chứng từ")&&i<=stIdx("Đang vận chuyển")));
+    const s=h.parentElement;s.classList.toggle("fold",fold);s.dataset.fk=k;secFoldLbl(h,fold)})}
+function secFoldLbl(h,fold){h.querySelector(".fold-t")?.remove();h.insertAdjacentHTML("beforeend",fold?`<span class="fold-t">▸ bấm để mở</span>`:`<span class="fold-t up" role="button" tabindex="0" title="Thu gọn mục này">▾ Thu lại</span>`)}
+/* bấm tiêu đề mục đang gọn để mở; bấm “Thu lại” để gọn lại (nhớ theo từng job trong lần mở app) */
+document.addEventListener("click",e=>{const h=e.target.closest("#detail .sec[data-fk]>h3");if(!h||e.target.closest("button,a,input,select"))return;const s=h.parentElement,j=cur();if(!j)return;
+  const K=S.secOpen||(S.secOpen={}),fold=s.classList.contains("fold");
+  if(fold){K[j.id+s.dataset.fk]=1;s.classList.remove("fold");secFoldLbl(h,false);return}
+  if(e.target.closest(".fold-t.up")){K[j.id+s.dataset.fk]=-1;s.classList.add("fold");secFoldLbl(h,true)}});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches("#detail .fold-t.up")){e.preventDefault();e.target.click()}});
 document.addEventListener("toggle",e=>{const d=e.target;if(!d.matches||!d.matches("details.stp-more"))return;S.stpOpen=d.open?d.dataset.stp:null},true);
 function setLotField(j,f,v){
   if(f==="type"&&["Khai HQ nhập","Khai HQ xuất"].includes(v))OPT_OPEN=OPT_OPEN===j.id&&j.type===v?"":j.id; // bấm NK / XK thì mở tuỳ chọn, bấm lại thì ẩn
@@ -5871,7 +5881,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-05l";
+const APP_VER="2026-12-05n";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
