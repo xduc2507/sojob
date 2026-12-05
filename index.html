@@ -2252,6 +2252,13 @@ html.ios.mac .kb .col-h{background:transparent!important;border:0!important;box-
 html.ios.mac .kb .col-h .nm{font-size:14.5px!important;font-weight:700!important;color:color-mix(in srgb,var(--c) 70%,#000)!important}
 html.ios.mac .kb .col-h .sub{font-size:12.5px!important;color:#86868B!important}
 html.ios.mac .kb .col-b{background:transparent!important;padding:0 0 8px!important;gap:10px!important}
+/* cột trống: dải dọc hẹp */
+html.ios.mac .kb .col.cempty:not(.over):not(.open){flex:0 0 46px!important;width:46px!important;min-width:46px!important;max-width:46px!important;padding:0!important;cursor:pointer;overflow:hidden}
+html.ios.mac .kb .col.cempty:not(.over):not(.open):hover{background:color-mix(in srgb,var(--c) 22%,#fff)!important}
+html.ios.mac .kb .col.cempty:not(.over):not(.open) .col-h{display:flex!important;flex-direction:column!important;align-items:center!important;padding:12px 0!important;gap:8px}
+html.ios.mac .kb .col.cempty:not(.over):not(.open) .col-h .nm{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-size:13.5px!important;display:block!important}
+html.ios.mac .kb .col.cempty:not(.over):not(.open) .nr,html.ios.mac .kb .col.cempty:not(.over):not(.open) .sub,html.ios.mac .kb .col.cempty:not(.over):not(.open) .col-b,html.ios.mac .kb .col.cempty:not(.over):not(.open) .col-rz{display:none!important}
+html.ios.mac .kb .col.cempty.open .col-h{cursor:pointer}
 /* thẻ job */
 html.ios.mac .kb .kc{border-radius:12px!important;border:0!important}
 html.ios.mac .kb .kc:not(.over):not(.urg):not(.late){background:#fff!important;box-shadow:0 0 0 .5px rgba(0,0,0,.07),0 1px 3px rgba(0,0,0,.06)!important}
@@ -2897,7 +2904,8 @@ function renderBoard(el){
     const lt=arr.filter(isLate).length,lim=num(S.stall[st]);
     const sub=!isOpen(st)?(n>arr.length?`${arr.length} gần nhất / ${n}`:`${n} job`):`${n} job${lt?` · <span class="bad">${lt} đứng yên / quá hạn</span>`:""}${lim?` · ngưỡng ${lim} ngày`:""}`;
     const cwn=kbColWs()[st];
-    return `<div class="col c${ci}${cwn?" cw-own":""}" data-col="${esc(st)}"${cwn?` style="--cw:${cwn}px"`:""}><div class="col-h"><span class="nm">${esc(COLNAME[st]||st)}<span class="nr">${isOpen(st)?`<button class="add" data-addcol="${esc(st)}" title="Tạo job ở cột “${esc(st)}”" aria-label="Tạo job ở cột ${esc(st)}">+</button>`:""}<span class="n">${n}</span></span></span><span class="sub">${sub}</span>${st===DONE?archBtn():""}</div>
+    const thin=!n&&isOpen(st)?(S.kbOpen&&S.kbOpen.has(st)?" cempty open":" cempty"):"";
+    return `<div class="col c${ci}${cwn?" cw-own":""}${thin}" data-col="${esc(st)}"${thin?` title="${esc(COLNAME[st]||st)}: chưa có job · bấm để mở"`:""}${cwn?` style="--cw:${cwn}px"`:""}><div class="col-h"><span class="nm">${esc(COLNAME[st]||st)}<span class="nr">${isOpen(st)?`<button class="add" data-addcol="${esc(st)}" title="Tạo job ở cột “${esc(st)}”" aria-label="Tạo job ở cột ${esc(st)}">+</button>`:""}<span class="n">${n}</span></span></span><span class="sub">${sub}</span>${st===DONE?archBtn():""}</div>
       <div class="col-b">${arr.map(kanbanCard).join("")||'<span class="none">Kéo thẻ vào đây</span>'}</div><span class="col-rz" title="Kéo để đổi độ rộng riêng cột này · bấm đúp: về độ rộng chung" aria-hidden="true"></span></div>`;
   }).join("");
   const nf=(S.group!=="__all"?1:0)+(S.svc?1:0);
@@ -3570,6 +3578,11 @@ $("#q").addEventListener("input",e=>{S.q=e.target.value;
   renderMain()});
 $("#fStatus").addEventListener("change",e=>{S.fStatus=e.target.value;renderMain()});
 document.querySelectorAll(".tabs button[data-view]").forEach(b=>b.addEventListener("click",()=>{tmenuClose();const v=b.dataset.view;if(v===S.view){renderMain();return}iosGo(()=>{S.view=v;renderMain()},iosTabDir(v));try{b.scrollIntoView({block:"nearest",inline:"nearest"})}catch(e){}}));
+/* cột trống thu thành dải dọc (giao diện macOS, màn từ 1024px): bấm dải để mở, bấm tên cột trống đang mở để thu lại; kéo thẻ qua thì tự mở (lớp .over) */
+S.kbOpen=new Set();
+document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest("#content .kb .col.cempty");if(!c||e.target.closest("button,a,input,select"))return;const st=c.dataset.col;
+  if(!c.classList.contains("open")){S.kbOpen.add(st);c.classList.add("open");c.removeAttribute("title")}
+  else if(e.target.closest(".col-h")){S.kbOpen.delete(st);c.classList.remove("open")}});
 /* macOS: trên màn từ 1024px, đưa dãy tab lên thanh trên cùng (giữa logo và ô tìm); màn nhỏ trả về chỗ cũ */
 function macTabs(){const H=document.documentElement;const t=document.querySelector(".tabs"),hd=document.querySelector("header.top"),bar=document.querySelector(".bar");if(!t||!hd||!bar)return;
   const up=H.classList.contains("mac")&&H.classList.contains("ios")&&matchMedia("(min-width:1024px)").matches;
@@ -5624,7 +5637,7 @@ const FA={copy:"fa-copy ic-blue",doc:"fa-file-text-o",xlsx:"fa-file-excel-o ic-a
   add:"fa-plus ic-add",send:"fa-send ic-blue",search:"fa-search",barcode:"fa-barcode",del:"fa-remove ic-del",next:"fa-arrow-right",fail:"fa-ban ic-del",clip:"fa-paperclip ic-blue",
   chat:"fa-comments",board:"fa-columns",list:"fa-list",team:"fa-building",lock:"fa-lock",bell:"fa-bell",refresh:"fa-refresh ic-add",check:"fa-check ic-blue",close:"fa-times"};
 const ic=n=>FA[n]?`<i class="fa ${FA[n]} ic-fa" aria-hidden="true"></i>`:"";
-const APP_VER="2026-12-05g";
+const APP_VER="2026-12-05h";
 let notifyBusy=false;const diagSent=new Set();
 const withTimeout=(p,ms,stage)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("kẹt ở bước "+stage+" quá "+ms/1000+" giây")),ms))]);
 function pushDiag(stage,err){ // ghi lý do lên máy chủ để kiểm tra từ xa (mỗi lý do 1 lần / phiên)
