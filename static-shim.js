@@ -231,6 +231,9 @@
       ${FB ? `<p class="note" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>Đang đăng nhập <b>${esc(fuser && fuser.email || "")}</b>${ROLE === "owner" ? " (chủ sổ)" : " (nhân viên)"}.</span><button class="ghost sm" id="sj-logout" style="margin-left:auto">Đăng xuất</button></p>${ROLE === "owner" ? `
       <div class="mrow" style="justify-content:flex-start;align-items:flex-end;flex-wrap:wrap"><label class="fld" style="flex:1;min-width:160px;margin:0"><span>Tên hiển thị của bạn (cả nhóm thấy)</span><input id="sj-myn" autocomplete="off" value="${esc(window.SOJOB_USER || "")}" placeholder="VD: Đức"></label><button class="primary" id="sj-mysave">Lưu tên</button></div>` : ""}`
         : `<p>Bản dùng thử trên GitHub Pages. Dữ liệu chỉ nằm <b>trong trình duyệt này</b>: máy khác, trình duyệt khác sẽ thấy sổ trống. Nhớ sao lưu thường xuyên.</p>`}
+      <h2 style="margin-top:14px">Giao diện</h2>
+      <p class="note">Chỉ đổi trên máy này, thấy ngay không cần tải lại.</p>
+      <div class="sj-theme" role="group" aria-label="Giao diện"><button type="button" class="ghost${(window.sojobTheme ? window.sojobTheme() : "v63") === "v63" ? " on" : ""}" data-theme-set="v63">Rượu vang (mặc định)</button><button type="button" class="ghost${(window.sojobTheme ? window.sojobTheme() : "v63") === "mac" ? " on" : ""}" data-theme-set="mac">macOS</button></div>
       
       ${FB && ROLE === "owner" ? `<h2 style="margin-top:14px">Tình trạng máy chủ</h2><div id="sj-health" class="note">Đang hỏi máy chủ…</div>` : ""}
       ${FB ? `<h2 style="margin-top:14px">Zalo</h2><div id="sj-zalo" class="note"></div>` : ""}
@@ -254,6 +257,7 @@
     const msg = (t, err) => { const n = $("#sj-msg", d); n.textContent = t; n.className = "note" + (err ? " err" : ""); };
     const close = () => { d.remove(); settingsOpen = false; };
     $("#sj-close", d).onclick = close;
+    d.querySelectorAll("[data-theme-set]").forEach(b => b.onclick = () => { const v = window.sojobTheme ? window.sojobTheme(b.dataset.themeSet) : "v63"; d.querySelectorAll("[data-theme-set]").forEach(x => { const on = x.dataset.themeSet === v; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); });
     d.querySelectorAll("[data-big-set]").forEach(b => b.onclick = () => { const v = window.sojobBig ? window.sojobBig(b.dataset.bigSet === "1") : false; d.querySelectorAll("[data-big-set]").forEach(x => { const on = (x.dataset.bigSet === "1") === v; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); });
     { const hb = $("#sj-health", d); if (hb) { if (window.sojobHealth) window.sojobHealth(hb); else hb.textContent = "Chưa xem được."; } }
     { const lo = $("#sj-logout", d); if (lo) lo.onclick = () => { if (confirm("Đăng xuất " + (fuser && fuser.email || "") + "?")) fauth.signOut(); }; } // điện thoại: nút Đăng xuất ở đầu trang đã ẩn, đăng xuất ở đây
