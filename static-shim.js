@@ -233,7 +233,7 @@
         : `<p>Bản dùng thử trên GitHub Pages. Dữ liệu chỉ nằm <b>trong trình duyệt này</b>: máy khác, trình duyệt khác sẽ thấy sổ trống. Nhớ sao lưu thường xuyên.</p>`}
       
       <h2 style="margin-top:14px">Giao diện</h2><p class="note" style="margin:0">Chỉ đổi màu trên máy này, không ảnh hưởng người khác.</p>
-      <div class="sj-th" role="radiogroup" aria-label="Giao diện">${[["","Mặc định","Xanh macOS",["#007AFF","#F2F2F7","#FFFFFF"]],["navy","Navy · Chanh","Đậm, sang",["#0B3048","#F2F0E9","#B9F12F"]],["dao","Xanh · Đào","Nhẹ, tươi",["#8DB9F0","#E9E8F8","#F5B69E"]],["vang","Đen · Vàng","Cá tính, rực",["#1C1D20","#F2F4F1","#FFC828"]]].map(([k,n,m,c]) => `<button type="button" role="radio" data-th-set="${k}"><span class="sw">${c.map(x => `<i style="background:${x}"></i>`).join("")}</span><span>${n}<small>${m}</small></span></button>`).join("")}</div>
+      <div class="sj-th" role="radiogroup" aria-label="Giao diện">${[["","Mặc định","Xanh macOS",["#0066D6","#F2F2F7","#FFFFFF"]],["navy","Navy · Chanh","Đậm, sang",["#0B3048","#F2F0E9","#B9F12F"]],["dao","Xanh · Đào","Nhẹ, tươi",["#8DB9F0","#E9E8F8","#F5B69E"]],["vang","Đen · Vàng","Cá tính, rực",["#1C1D20","#F2F4F1","#FFC828"]]].map(([k,n,m,c]) => `<button type="button" role="radio" data-th-set="${k}"><span class="sw">${c.map(x => `<i style="background:${x}"></i>`).join("")}</span><span>${n}<small>${m}</small></span></button>`).join("")}</div>
       ${FB && ROLE === "owner" ? `<h2 style="margin-top:14px">Tình trạng máy chủ</h2><div id="sj-health" class="note">Đang hỏi máy chủ…</div>` : ""}
       ${FB ? `<h2 style="margin-top:14px">Zalo</h2><div id="sj-zalo" class="note"></div>` : ""}
       ${FB && ROLE === "owner" ? `<h2 style="margin-top:14px">Thành viên</h2>
