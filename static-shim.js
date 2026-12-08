@@ -232,6 +232,8 @@
       <div class="mrow" style="justify-content:flex-start;align-items:flex-end;flex-wrap:wrap"><label class="fld" style="flex:1;min-width:160px;margin:0"><span>Tên hiển thị của bạn (cả nhóm thấy)</span><input id="sj-myn" autocomplete="off" value="${esc(window.SOJOB_USER || "")}" placeholder="VD: Đức"></label><button class="primary" id="sj-mysave">Lưu tên</button></div>` : ""}`
         : `<p>Bản dùng thử trên GitHub Pages. Dữ liệu chỉ nằm <b>trong trình duyệt này</b>: máy khác, trình duyệt khác sẽ thấy sổ trống. Nhớ sao lưu thường xuyên.</p>`}
       
+      <h2 style="margin-top:14px">Giao diện</h2><p class="note" style="margin:0">Chỉ đổi màu trên máy này, không ảnh hưởng người khác.</p>
+      <div class="sj-th" role="radiogroup" aria-label="Giao diện">${[["","Mặc định","Xanh macOS",["#007AFF","#F2F2F7","#FFFFFF"]],["navy","Navy · Chanh","Đậm, sang",["#0B3048","#F2F0E9","#B9F12F"]],["dao","Xanh · Đào","Nhẹ, tươi",["#8DB9F0","#E9E8F8","#F5B69E"]]].map(([k,n,m,c]) => `<button type="button" role="radio" data-th-set="${k}"><span class="sw">${c.map(x => `<i style="background:${x}"></i>`).join("")}</span><span>${n}<small>${m}</small></span></button>`).join("")}</div>
       ${FB && ROLE === "owner" ? `<h2 style="margin-top:14px">Tình trạng máy chủ</h2><div id="sj-health" class="note">Đang hỏi máy chủ…</div>` : ""}
       ${FB ? `<h2 style="margin-top:14px">Zalo</h2><div id="sj-zalo" class="note"></div>` : ""}
       ${FB && ROLE === "owner" ? `<h2 style="margin-top:14px">Thành viên</h2>
@@ -254,6 +256,8 @@
     const msg = (t, err) => { const n = $("#sj-msg", d); n.textContent = t; n.className = "note" + (err ? " err" : ""); };
     const close = () => { d.remove(); settingsOpen = false; };
     $("#sj-close", d).onclick = close;
+    { const cur = () => { try { return localStorage.getItem("sojob.th") || ""; } catch (e) { return ""; } }, mark = () => d.querySelectorAll("[data-th-set]").forEach(x => { const on = x.dataset.thSet === cur(); x.classList.toggle("on", on); x.setAttribute("aria-checked", on); });
+      mark(); d.querySelectorAll("[data-th-set]").forEach(b => b.onclick = () => { const v = b.dataset.thSet, h = document.documentElement; h.classList.remove("th-navy", "th-dao"); if (v) h.classList.add("th-" + v); try { localStorage.setItem("sojob.th", v); } catch (e) {} mark(); }); }
     d.querySelectorAll("[data-big-set]").forEach(b => b.onclick = () => { const v = window.sojobBig ? window.sojobBig(b.dataset.bigSet === "1") : false; d.querySelectorAll("[data-big-set]").forEach(x => { const on = (x.dataset.bigSet === "1") === v; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); });
     { const hb = $("#sj-health", d); if (hb) { if (window.sojobHealth) window.sojobHealth(hb); else hb.textContent = "Chưa xem được."; } }
     { const lo = $("#sj-logout", d); if (lo) lo.onclick = () => { if (confirm("Đăng xuất " + (fuser && fuser.email || "") + "?")) fauth.signOut(); }; } // điện thoại: nút Đăng xuất ở đầu trang đã ẩn, đăng xuất ở đây
