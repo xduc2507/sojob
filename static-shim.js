@@ -233,6 +233,7 @@
         : `<p>Bản dùng thử trên GitHub Pages. Dữ liệu chỉ nằm <b>trong trình duyệt này</b>: máy khác, trình duyệt khác sẽ thấy sổ trống. Nhớ sao lưu thường xuyên.</p>`}
       
       ${FB && ROLE === "owner" ? `<h2 style="margin-top:14px">Tình trạng máy chủ</h2><div id="sj-health" class="note">Đang hỏi máy chủ…</div>` : ""}
+      ${FB && ROLE === "owner" ? `<h2 style="margin-top:14px">Ngày nghỉ lễ, Tết của hải quan</h2><div id="sj-holi" class="note stall holi"></div>` : ""}
       ${FB ? `<h2 style="margin-top:14px">Zalo</h2><div id="sj-zalo" class="note"></div>` : ""}
       ${FB && ROLE === "owner" ? `<h2 style="margin-top:14px">Thành viên</h2>
       <p class="note">Nhân viên đăng nhập bằng Google của họ tại link này. Họ thấy job họ tạo và job đã chia sẻ, không xoá được job và không vào được mục này.<br><b>Quyền Sửa</b>: tạo job, sửa thông tin, chuyển bước, báo giá, debit. <b>Quyền Chỉ xem</b>: chỉ xem và nhắn tin trong Trao đổi / Chat chung, không sửa được gì.</p>
@@ -255,6 +256,7 @@
     const close = () => { d.remove(); settingsOpen = false; };
     $("#sj-close", d).onclick = close;
     d.querySelectorAll("[data-big-set]").forEach(b => b.onclick = () => { const v = window.sojobBig ? window.sojobBig(b.dataset.bigSet === "1") : false; d.querySelectorAll("[data-big-set]").forEach(x => { const on = (x.dataset.bigSet === "1") === v; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); });
+    { const hh = $("#sj-holi", d); if (hh) { if (window.sojobHoli) window.sojobHoli(hh); else hh.textContent = "Mở sổ xong mới sửa được."; } }
     { const hb = $("#sj-health", d); if (hb) { if (window.sojobHealth) window.sojobHealth(hb); else hb.textContent = "Chưa xem được."; } }
     { const lo = $("#sj-logout", d); if (lo) lo.onclick = () => { if (confirm("Đăng xuất " + (fuser && fuser.email || "") + "?")) fauth.signOut(); }; } // điện thoại: nút Đăng xuất ở đầu trang đã ẩn, đăng xuất ở đây
     const mys = $("#sj-mysave", d);
